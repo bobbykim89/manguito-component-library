@@ -60,4 +60,4 @@ import { MclFooterA } from '@bobbykim/mcl-footer'
 ## Events
 
 - `logo-click` - (event: Event, link: string, target: CtaTarget) - event fired on logo image click
-- `menu-click` - (event: Event, item: MenuItemType) - event fired on menu item click
+- `menu-click` - (event: Event, item: MenuItemType) - event fired on menu item click. Identify the link from `item` (or `event.currentTarget`): `event.target` can be the title `<span>` inside the link.

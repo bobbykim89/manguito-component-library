@@ -73,8 +73,10 @@ const emit = defineEmits<{
 const titleId = useId()
 const logoNewTabId = useId()
 // With no logoAlt the image is decorative, so the title names the link (#136).
+// Whitespace-only counts as none: it would leave the link unnamed.
+const logoAltText = computed<string>(() => props.logoAlt?.trim() ?? '')
 const logoLabelledBy = computed<string | undefined>(() => {
-  if (props.logoAlt) return undefined
+  if (logoAltText.value) return undefined
   return props.logoLinkTarget === '_blank'
     ? `${titleId} ${logoNewTabId}`
     : titleId
@@ -141,7 +143,7 @@ const handleMenuItemClick = (e: Event, item: MenuItemType) => {
             <img
               class="inline-block h-full"
               :src="logo"
-              :alt="logoAlt || ''"
+              :alt="logoAltText"
             /><span
               v-if="logoLinkTarget === '_blank'"
               :id="logoNewTabId"

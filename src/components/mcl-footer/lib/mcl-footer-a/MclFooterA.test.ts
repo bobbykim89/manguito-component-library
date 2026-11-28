@@ -78,6 +78,13 @@ describe('MclFooterA accessibility (#136)', () => {
     expect(w.find('img').attributes('alt')).toBe('')
   })
 
+  it('treats a whitespace-only logoAlt like unset', () => {
+    const w = mount(MclFooterA, { props: { ...props, logoAlt: '  ' } })
+    expect(titleIdOf(w)).toBeTruthy()
+    expect(logoLink(w).attributes('aria-labelledby')).toBe(titleIdOf(w))
+    expect(w.find('img').attributes('alt')).toBe('')
+  })
+
   it('names the logo link by logoAlt when set', () => {
     const w = mount(MclFooterA, { props: { ...props, logoAlt: 'MCL logo' } })
     expect(w.find('img').attributes('alt')).toBe('MCL logo')
