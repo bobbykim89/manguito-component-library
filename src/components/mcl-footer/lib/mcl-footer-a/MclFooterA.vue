@@ -3,19 +3,23 @@ import type {
   BodyText,
   ColorPalette,
   CtaTarget,
+  HeadingLevel,
   HeadingSize,
 } from '@bobbykim/manguito-theme'
 import { generateClass } from '@bobbykim/manguito-theme'
 import SocialIcons from './SocialIcons.vue'
 import type { MenuItemType, SocialUrl } from './index.types'
-import { computed } from 'vue'
+import { computed, useId } from 'vue'
 
 const props = withDefaults(
   defineProps<{
     title: string
     titleSize?: HeadingSize
+    /** Heading element for the title. The look comes from `titleSize`. */
+    titleLevel?: HeadingLevel
     titleColor?: ColorPalette
     logo: string
+    /** Names the logo link. Unset or `''`: the link is named by the title. */
     logoAlt?: string
     logoAsLink?: boolean
     logoLink: string
@@ -39,6 +43,7 @@ const props = withDefaults(
   }>(),
   {
     titleSize: 'md',
+    titleLevel: 'h2',
     titleColor: 'light-1',
     logoAsLink: false,
     logoLinkTarget: '_self',
@@ -64,6 +69,16 @@ const emit = defineEmits<{
   (e: 'logo-click', event: Event, link: string, target: CtaTarget): void
   (e: 'menu-click', event: Event, item: MenuItemType): void
 }>()
+
+const titleId = useId()
+const logoNewTabId = useId()
+// With no logoAlt the image is decorative, so the title names the link (#136).
+const logoLabelledBy = computed<string | undefined>(() => {
+  if (props.logoAlt) return undefined
+  return props.logoLinkTarget === '_blank'
+    ? `${titleId} ${logoNewTabId}`
+    : titleId
+})
 
 const footerClass = computed<string>(() => {
   const { bgColor, borderTopColor } = props
@@ -120,9 +135,20 @@ const handleMenuItemClick = (e: Event, item: MenuItemType) => {
             :target="logoLinkTarget"
             class="inline-block h-full rounded-md ring-offset-2 ring-offset-transparent transition-all duration-300 ease-linear outline-none focus:ring-2"
             :class="generateClass.ringColorVariant({ color: titleColor })"
+            :aria-labelledby="logoLabelledBy"
             @click="handleTitleClick($event)"
           >
-            <img class="inline-block h-full" :src="logo" :alt="logoAlt" />
+            <img
+              class="inline-block h-full"
+              :src="logo"
+              :alt="logoAlt || ''"
+            /><span
+              v-if="logoLinkTarget === '_blank'"
+              :id="logoNewTabId"
+              class="sr-only"
+            >
+              (opens in a new tab)</span
+            >
           </a>
         </div>
         <div
@@ -140,11 +166,13 @@ const handleMenuItemClick = (e: Event, item: MenuItemType) => {
         class="flex flex-wrap items-center gap-6 md:items-start md:justify-between md:gap-8"
       >
         <div class="grid basis-full justify-items-center gap-2 md:basis-1/3">
-          <h2
+          <component
+            :is="titleLevel"
+            :id="titleId"
             class="inline-block align-middle tracking-wider"
             :class="titleClass"
-            v-html="title"
-          ></h2>
+            ><span v-html="title"></span
+          ></component>
           <div class="px-xs md:px-0">
             <slot></slot>
           </div>
@@ -164,12 +192,14 @@ const handleMenuItemClick = (e: Event, item: MenuItemType) => {
               <a
                 :href="item.url"
                 :target="item.target ? item.target : '_self'"
-                class="nav__text tracking-wide outline-none"
+                class="nav__text tracking-wide focus-visible:mcl-focus-ring"
                 :class="menuItemClass"
                 @click="handleMenuItemClick($event, item)"
-                v-html="item.title"
+                ><span v-html="item.title"></span
+                ><span v-if="item.target === '_blank'" class="sr-only">
+                  (opens in a new tab)</span
+                ></a
               >
-              </a>
               <div
                 v-if="showHighlight"
                 class="nav__decorator relative top-3xs h-3xs"
@@ -193,12 +223,14 @@ const handleMenuItemClick = (e: Event, item: MenuItemType) => {
               <a
                 :href="item.url"
                 :target="item.target ? item.target : '_self'"
-                class="nav__text tracking-wide outline-none"
+                class="nav__text tracking-wide focus-visible:mcl-focus-ring"
                 :class="menuItemClass"
                 @click="handleMenuItemClick($event, item)"
-                v-html="item.title"
+                ><span v-html="item.title"></span
+                ><span v-if="item.target === '_blank'" class="sr-only">
+                  (opens in a new tab)</span
+                ></a
               >
-              </a>
               <div
                 v-if="showHighlight"
                 class="nav__decorator relative top-3xs h-3xs"
