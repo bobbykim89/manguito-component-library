@@ -18,6 +18,8 @@ const props = withDefaults(
     showHighlight?: boolean
     highlightColor?: ColorPalette
     imageSource: string
+    /** Describes an informative image for screen readers. Unset: decorative. */
+    imageAlt?: string
     showGradient?: boolean
     gradientColor?: ColorPalette
     showLabel?: boolean
@@ -44,6 +46,9 @@ const props = withDefaults(
 const slots = defineSlots<{
   default: any
 }>()
+
+// The image is a CSS background, so it is described by a hidden span (#134).
+const imageAltText = computed<string>(() => props.imageAlt?.trim() ?? '')
 
 const getBgImage = (img: string) => {
   /**
@@ -139,6 +144,12 @@ const gradientColorClass = computed<string>(() => {
     class="section-bg relative flex flex-col items-center justify-evenly"
     :style="getBgImage(imageSource)"
   >
+    <span
+      v-if="imageAltText"
+      role="img"
+      :aria-label="imageAltText"
+      class="sr-only"
+    ></span>
     <div
       v-if="showGradient"
       class="absolute inset-0 top-1/3 bg-linear-to-t to-transparent"
@@ -152,14 +163,13 @@ const gradientColorClass = computed<string>(() => {
           :class="labelClass"
         ></span>
       </div>
-      <!-- eslint-disable vue/no-v-text-v-html-on-component -- titleLevel is a HeadingLevel, so <component :is> always renders a native h1-h6 and v-html is safe on it -->
+      <!-- Inner span: the server renderer drops v-html on <component :is> (#134). -->
       <component
         :is="titleLevel"
         class="mb-2xs tracking-wide"
         :class="titleClass"
-        v-html="title"
+        ><span v-html="title"></span
       ></component>
-      <!-- eslint-enable vue/no-v-text-v-html-on-component -->
       <div
         v-if="showHighlight"
         class="mb-xs h-3xs w-md md:h-2xs"
@@ -177,7 +187,7 @@ const gradientColorClass = computed<string>(() => {
 
 <style lang="scss" scoped>
 .section-bg {
-  height: 100vh;
+  min-height: 100vh;
   position: relative;
   -webkit-clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
   clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);

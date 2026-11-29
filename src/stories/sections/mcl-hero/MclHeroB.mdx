@@ -23,7 +23,11 @@ import { MclHeroB } from '@bobbykim/mcl-hero'
 </script>
 
 <template>
-  <mcl-hero-b></mcl-hero-b>
+  <mcl-hero-b
+    title="Meet the flock"
+    image-source="/images/lovebird.jpg"
+    image-alt="A lovebird perched on a cable"
+  ></mcl-hero-b>
 </template>
 ```
 
@@ -36,3 +40,8 @@ import { MclHeroB } from '@bobbykim/mcl-hero'
 ### Slot
 
 -Default slot
+
+## Accessibility
+
+- **`imageAlt`** describes the hero image for screen readers. The image is a CSS background, so the hero reads `imageAlt` from a visually hidden image element placed before the title. Set it to a few words when the image carries meaning; leave it unset for a decorative image, and nothing is announced. A whitespace-only value counts as unset.
+- **Slot on small screens.** The default slot shows at every width: full width below `md`, three quarters from `md`. Before, it was hidden below `md`, which also hid it at 200% zoom.

@@ -23,7 +23,11 @@ import { MclHeroA } from '@bobbykim/mcl-hero'
 </script>
 
 <template>
-  <mcl-hero-a></mcl-hero-a>
+  <mcl-hero-a
+    title="Meet the flock"
+    image-source="/images/lovebird.jpg"
+    image-alt="A lovebird perched on a cable"
+  ></mcl-hero-a>
 </template>
 ```
 
@@ -36,3 +40,8 @@ import { MclHeroA } from '@bobbykim/mcl-hero'
 ### Slot
 
 -Default slot
+
+## Accessibility
+
+- **`imageAlt`** describes the hero image for screen readers. The image is a CSS background, so the hero reads `imageAlt` from a visually hidden image element placed before the title. Set it to a few words when the image carries meaning; leave it unset for a decorative image, and nothing is announced. A whitespace-only value counts as unset.
+- **Subtitle.** With `showSubTitle`, the subtitle is a `<p>` by default, so it doesn't add a heading below the title. Set `subTitleLevel` to make it a heading; the look comes from `subTitleSize` either way.

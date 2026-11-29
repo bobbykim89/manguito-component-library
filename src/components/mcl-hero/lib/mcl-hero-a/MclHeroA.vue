@@ -17,12 +17,15 @@ const props = withDefaults(
     titleColor?: ColorPalette
     showSubTitle?: boolean
     subTitle?: string
+    /** Heading element for the subtitle. Unset (default): a `<p>`, not a heading. */
     subTitleLevel?: HeadingLevel
     subTitleSize?: HeadingSize
     subTitleColor?: ColorPalette
     showHighlight?: boolean
     highlightColor?: ColorPalette
     imageSource: string
+    /** Describes an informative image for screen readers. Unset: decorative. */
+    imageAlt?: string
     bgColor?: ColorPalette
     mobileImageBlur?: boolean
     imgPosition?: DirectionX
@@ -34,7 +37,6 @@ const props = withDefaults(
     titleSize: 'md',
     titleColor: 'dark-3',
     showSubTitle: false,
-    subTitleLevel: 'h3',
     subTitleSize: 'md',
     subTitleColor: 'dark-3',
     showHighlight: false,
@@ -46,6 +48,9 @@ const props = withDefaults(
     filterOpacity: 30,
   },
 )
+
+// The image is a CSS background, so it is described by a hidden span (#134).
+const imageAltText = computed<string>(() => props.imageAlt?.trim() ?? '')
 
 const getBgImage = (img: string) => {
   /**
@@ -101,6 +106,12 @@ const getTitleClass = (
     class="w-full overflow-hidden"
     :class="generateClass.bgColorVariant({ color: bgColor })"
   >
+    <span
+      v-if="imageAltText"
+      role="img"
+      :aria-label="imageAltText"
+      class="sr-only"
+    ></span>
     <div class="grid lg:grid-cols-2">
       <div
         class="relative flex min-h-[60vh] flex-col justify-end px-xs md:min-h-105 md:px-md lg:justify-center xl:px-lg xl:pl-[18%]"
@@ -144,11 +155,15 @@ const getTitleClass = (
               </component>
               <!-- sub title -->
               <component
-                :is="subTitleLevel"
+                :is="subTitleLevel ?? 'p'"
                 v-if="showSubTitle"
                 class="pb-2xs"
                 :class="
-                  getTitleClass(subTitleLevel, subTitleSize, subTitleColor)
+                  getTitleClass(
+                    subTitleLevel ?? 'h3',
+                    subTitleSize,
+                    subTitleColor,
+                  )
                 "
               >
                 <span v-html="subTitle"></span>

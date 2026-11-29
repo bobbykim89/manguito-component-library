@@ -8,10 +8,14 @@ import {
 } from '@/assets/composables'
 import { MclHeroC } from '@/components/mcl-hero/lib'
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
+import { expect, within } from 'storybook/test'
 
 const meta: Meta<typeof MclHeroC> = {
   title: 'Sections/Hero/MclHeroC',
   component: MclHeroC,
+  parameters: {
+    a11y: { test: 'error' },
+  },
   argTypes: {
     title: textControllers({
       name: 'title',
@@ -101,6 +105,13 @@ const meta: Meta<typeof MclHeroC> = {
       description: 'assigns url for background image',
       category: 'Background',
     }),
+    imageAlt: textControllers({
+      name: 'image-alt',
+      required: false,
+      description:
+        'describes an informative image for screen readers; leave unset for a decorative one',
+      category: 'Background',
+    }),
     showGradient: booleanControllers({
       name: 'show-gradient',
       required: false,
@@ -125,6 +136,7 @@ const meta: Meta<typeof MclHeroC> = {
     showHighlight: true,
     imageSource:
       'https://res.cloudinary.com/dwgni1x3t/image/upload/c_scale,w_1200/q_auto/v1650675406/ManguitoPage/hl38duquvda0ilultyqb.jpg',
+    imageAlt: 'A rosy-faced lovebird perched on a cable beside a keyboard',
     showGradient: true,
     highlightColor: 'primary',
     gradientColor: 'primary',
@@ -159,4 +171,37 @@ export const MclHeroCSlotExample: Story = {
     template:
       '<mcl-hero-c v-bind="args"><div class="bg-light-2/60 p-xs sm:p-sm lg:p-md rounded-md">Lorem ipsum dolor sit amet consectetur, adipisicing elit. Quaerat odio voluptate fuga quibusdam nostrum veritatis similique aperiam nobis debitis, excepturi id culpa quasi quos totam obcaecati deserunt ea quis sit quisquam alias nihil omnis! Aut culpa architecto repellat minima adipisci porro consequatur, officiis facere ea quos officia fugiat atque quia?</div></mcl-hero-c>',
   }),
+}
+
+// Content taller than the screen: the section grows instead of clipping it (#134).
+export const MclHeroCTallContent: Story = {
+  name: 'MclHeroC Tall Content',
+  globals: { viewport: { value: 'mobile', isRotated: false } },
+  render: (args) => ({
+    components: { 'mcl-hero-c': MclHeroC },
+    setup() {
+      const paragraphs = Array.from(
+        { length: 12 },
+        (_, i) =>
+          `Paragraph ${i + 1}: lovebirds are small, social parrots that live in pairs and flocks.`,
+      )
+      return { args, paragraphs }
+    },
+    template: `<mcl-hero-c v-bind="args"><div class="rounded-md bg-light-2/60 p-xs">
+      <p v-for="text in paragraphs" :key="text" class="mb-xs">{{ text }}</p>
+      <p>End of hero</p></div></mcl-hero-c>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const section = canvasElement.querySelector('section')!
+    const last = within(canvasElement).getByText('End of hero')
+    await expect(section.getBoundingClientRect().height).toBeGreaterThan(
+      window.innerHeight,
+    )
+    await expect(section.getBoundingClientRect().bottom).toBeGreaterThanOrEqual(
+      last.getBoundingClientRect().bottom,
+    )
+    await expect(section.scrollHeight).toBeLessThanOrEqual(
+      section.clientHeight + 1,
+    )
+  },
 }

@@ -7,10 +7,14 @@ import {
 } from '@/assets/composables'
 import { MclHeroB } from '@/components/mcl-hero/lib'
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
+import { expect, within } from 'storybook/test'
 
 const meta: Meta<typeof MclHeroB> = {
   title: 'Sections/Hero/MclHeroB',
   component: MclHeroB,
+  parameters: {
+    a11y: { test: 'error' },
+  },
   argTypes: {
     title: textControllers({
       name: 'title',
@@ -59,6 +63,13 @@ const meta: Meta<typeof MclHeroB> = {
       description: 'assigns url for background image of component',
       category: 'Image Block',
     }),
+    imageAlt: textControllers({
+      name: 'image-alt',
+      required: false,
+      description:
+        'describes an informative image for screen readers; leave unset for a decorative one',
+      category: 'Image Block',
+    }),
     showGradients: booleanControllers({
       name: 'show-gradients',
       required: false,
@@ -92,6 +103,7 @@ const meta: Meta<typeof MclHeroB> = {
     fullWidth: true,
     imageSource:
       'https://res.cloudinary.com/dwgni1x3t/image/upload/c_scale,w_1200/q_auto/v1650675406/ManguitoPage/hl38duquvda0ilultyqb.jpg',
+    imageAlt: 'A rosy-faced lovebird perched on a cable beside a keyboard',
     showGradients: true,
     gradientColor: 'dark-3',
   },
@@ -119,4 +131,25 @@ export const MclHeroBSlotExample: Story = {
     template:
       '<mcl-hero-b v-bind="args"><div>Lorem ipsum dolor sit amet consectetur, adipisicing elit. Quaerat odio voluptate fuga quibusdam nostrum veritatis similique aperiam nobis debitis, excepturi id culpa quasi quos totam obcaecati deserunt ea quis sit quisquam alias nihil omnis! Aut culpa architecto repellat minima adipisci porro consequatur, officiis facere ea quos officia fugiat atque quia?</div></mcl-hero-b>',
   }),
+}
+
+// Below md the slot used to be display:none, taking any call to action with it
+// on phones and at 200% zoom (#134).
+export const MclHeroBSlotOnMobile: Story = {
+  name: 'MclHeroB Slot On Mobile',
+  globals: { viewport: { value: 'mobile', isRotated: false } },
+  render: (args) => ({
+    components: { 'mcl-hero-b': MclHeroB },
+    setup() {
+      return { args }
+    },
+    template:
+      '<mcl-hero-b v-bind="args"><p class="text-white">Meet the flock. <a href="#learn" class="underline">Learn more</a></p></mcl-hero-b>',
+  }),
+  play: async ({ canvasElement }) => {
+    const link = within(canvasElement).getByRole('link', { name: 'Learn more' })
+    const rect = link.getBoundingClientRect()
+    await expect(rect.width).toBeGreaterThan(0)
+    await expect(rect.height).toBeGreaterThan(0)
+  },
 }
