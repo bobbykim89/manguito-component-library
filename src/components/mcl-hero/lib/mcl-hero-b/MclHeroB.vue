@@ -17,6 +17,8 @@ const props = withDefaults(
     highlightColor?: ColorPalette
     fullWidth?: boolean
     imageSource: string
+    /** Describes an informative image for screen readers. Unset: decorative. */
+    imageAlt?: string
     showGradients?: boolean
     gradientColor?: ColorPalette
   }>(),
@@ -31,6 +33,11 @@ const props = withDefaults(
     gradientColor: 'dark-3',
   },
 )
+const slots = defineSlots<{
+  default: any
+}>()
+// The image is a CSS background, so it is described by a hidden span (#134).
+const imageAltText = computed<string>(() => props.imageAlt?.trim() ?? '')
 const getBgImage = (img: string) => {
   /**
    * @param {string} img - imageSource
@@ -126,6 +133,12 @@ const gradientColorClass = computed<string>(() => {
     :class="sectionWidthClass"
     :style="getBgImage(imageSource)"
   >
+    <span
+      v-if="imageAltText"
+      role="img"
+      :aria-label="imageAltText"
+      class="sr-only"
+    ></span>
     <div
       v-if="showGradients"
       class="absolute inset-0 top-1/3 bg-linear-to-t to-transparent"
@@ -142,7 +155,7 @@ const gradientColorClass = computed<string>(() => {
             >
             </span>
           </component>
-          <div class="hidden w-3/4 md:mt-sm md:block">
+          <div v-if="slots.default" class="mt-xs w-full md:mt-sm md:w-3/4">
             <slot />
           </div>
         </div>
