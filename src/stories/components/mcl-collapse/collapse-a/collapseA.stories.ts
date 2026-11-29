@@ -206,6 +206,12 @@ export const MclCollapseATabSlotKeyboard: Story = {
     await userEvent.tab()
     const toggle = canvas.getByRole('button', { name: 'Mark as done' })
     await expect(toggle).toHaveFocus()
+    // Same box as the old <div>: the button must not sit on a text line,
+    // which would grow the tab-slot wrapper and lift the icon.
+    const icon = toggle.querySelector('svg')!
+    await expect(toggle.parentElement!.getBoundingClientRect().height).toBe(
+      icon.getBoundingClientRect().height,
+    )
     await expect(toggle).toHaveAttribute('aria-pressed', 'false')
     await userEvent.keyboard(' ')
     await expect(toggle).toHaveAttribute('aria-pressed', 'true')

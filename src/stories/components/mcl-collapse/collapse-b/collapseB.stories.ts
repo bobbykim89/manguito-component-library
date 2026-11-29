@@ -137,6 +137,15 @@ export const AccordionExample: Story = {
     components: { 'collapse-b-accordion': CollapseBAccordion },
     template: '<collapse-b-accordion></collapse-b-accordion>',
   }),
+  // An accordion of sections shows the recommended pattern: each trigger
+  // inside an h3 (#137).
+  play: async ({ canvas }) => {
+    const headings = canvas.getAllByRole('heading', { level: 3 })
+    await expect(headings).toHaveLength(4)
+    for (const heading of headings) {
+      await expect(heading.querySelector('button')).not.toBeNull()
+    }
+  },
 }
 
 export const MclCollapseBOpened: Story = {

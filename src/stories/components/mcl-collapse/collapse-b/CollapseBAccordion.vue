@@ -41,6 +41,7 @@ const accordionContent = [
         :key="item.id"
         :collapse-id="item.id"
         :title="item.title"
+        title-level="h3"
         :visible="idx === 0"
         class="mb-xs last:mb-0"
       >

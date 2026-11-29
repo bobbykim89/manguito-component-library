@@ -23,7 +23,7 @@ const handleHeadSlotClick = (): void => {
             type="button"
             :aria-pressed="headSlotToggle"
             aria-label="Mark as done"
-            class="cursor-pointer transition-all duration-150 ease-in hover:opacity-80 focus-visible:mcl-focus-ring"
+            class="block cursor-pointer transition-all duration-150 ease-in hover:opacity-80 focus-visible:mcl-focus-ring"
             :class="[headSlotToggle ? 'text-success' : 'text-danger']"
             @click="handleHeadSlotClick"
           >
