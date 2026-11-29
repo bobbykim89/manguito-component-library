@@ -22,3 +22,11 @@ describe('MclCollapseA (server)', () => {
     expect(html).toContain('BODY-TEXT')
   })
 })
+
+describe('MclCollapseA (server) accessibility (#137)', () => {
+  it('server html wraps the trigger button in the heading', async () => {
+    const { html } = await renderOnServer(render)
+    expect(html).toMatch(/<h3[^>]*>\s*<button[^>]*id="c1-trigger"/)
+    expect(html).not.toMatch(/<button[^>]*>[\s\S]*<h3/)
+  })
+})
