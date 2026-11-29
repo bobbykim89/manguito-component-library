@@ -3,6 +3,7 @@ import {
   bodyTextControllers,
   booleanControllers,
   colorControllers,
+  headingLevelControllers,
   headingTextControllers,
   objectControllers,
   targetOptionControllers,
@@ -11,6 +12,7 @@ import {
 import type { MenuItemType, SocialUrl } from '@/components/mcl-footer/lib'
 import { MclFooterA } from '@/components/mcl-footer/lib'
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
+import { expect, within } from 'storybook/test'
 
 const navItems: MenuItemType[] = [
   {
@@ -57,6 +59,9 @@ const socialLinks: SocialUrl = {
 const meta: Meta<typeof MclFooterA> = {
   title: 'Sections/Footer/MclFooterA',
   component: MclFooterA,
+  parameters: {
+    a11y: { test: 'error' },
+  },
   argTypes: {
     title: textControllers({
       name: 'title',
@@ -69,6 +74,14 @@ const meta: Meta<typeof MclFooterA> = {
       required: false,
       description: 'assigns title text size',
       defaultValue: 'md',
+      category: 'Title Block',
+    }),
+    titleLevel: headingLevelControllers({
+      name: 'title-level',
+      required: false,
+      description:
+        'heading element for the title (the look comes from title-size)',
+      defaultValue: 'h2',
       category: 'Title Block',
     }),
     titleColor: colorControllers({
@@ -212,6 +225,7 @@ const meta: Meta<typeof MclFooterA> = {
   args: {
     title: 'MCL Footer A',
     titleSize: 'md',
+    titleLevel: 'h2',
     titleColor: 'light-1',
     logo: 'https://res.cloudinary.com/dwgni1x3t/image/upload/v1670261556/MCL/mcl-logo-light_eqxliq.png',
     logoAlt: 'Manguito Component Library (MCL) logo',
@@ -247,4 +261,37 @@ export const MclFooterAExample: Story = {
     },
     template: '<mcl-footer-a v-bind="args"></mcl-footer-a>',
   }),
+}
+
+// With the highlight bar off, a keyboard user still sees which menu link has
+// focus: the focus ring doesn't depend on showHighlight (#136).
+export const MclFooterAFocusWithoutHighlight: Story = {
+  ...MclFooterAExample,
+  name: 'MclFooterA Focus Without Highlight',
+  args: { showHighlight: false },
+  globals: { viewport: { value: 'desktop', isRotated: false } },
+  play: async ({ canvasElement, userEvent }) => {
+    const link = canvasElement.querySelector<HTMLAnchorElement>('a.nav__text')!
+    let guard = 0
+    while (document.activeElement !== link && guard++ < 20) {
+      await userEvent.tab()
+    }
+    await expect(document.activeElement).toBe(link)
+    const style = getComputedStyle(link)
+    await expect(style.outlineStyle).not.toBe('none')
+    await expect(style.outlineWidth).toBe('3px')
+  },
+}
+
+// Without logoAlt the logo image is decorative and the logo link is named by
+// the footer title (#136).
+export const MclFooterALogoWithoutAlt: Story = {
+  ...MclFooterAExample,
+  name: 'MclFooterA Logo Without Alt',
+  args: { logoAlt: '' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const link = canvas.getByRole('link', { name: 'MCL Footer A' })
+    await expect(link.querySelector('img')).not.toBeNull()
+  },
 }

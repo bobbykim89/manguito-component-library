@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { mount, type VueWrapper } from '@vue/test-utils'
+import { h } from 'vue'
 import MclFooterA from './MclFooterA.vue'
 
 const props = {
@@ -54,5 +55,121 @@ describe('MclFooterA accessibility', () => {
     expect(link.attributes('target')).toBe('_blank')
     expect(link.attributes('rel')).toBe('noopener noreferrer')
     expect(link.attributes('aria-label')).toBe('GitHub (opens in new tab)')
+  })
+})
+
+describe('MclFooterA accessibility (#136)', () => {
+  const NEW_TAB = '(opens in a new tab)'
+  const logoLink = (w: VueWrapper) => w.find('a[href="/"]:not(.nav__text)')
+  const titleIdOf = (w: VueWrapper, tag = 'h2') => w.find(tag).attributes('id')!
+
+  it('names the logo link by the title when logoAlt is unset', () => {
+    const w = mount(MclFooterA, { props })
+    const titleId = titleIdOf(w)
+    expect(titleId).toBeTruthy()
+    expect(logoLink(w).attributes('aria-labelledby')).toBe(titleId)
+    expect(w.find('img').attributes('alt')).toBe('')
+  })
+
+  it('treats logoAlt "" like unset', () => {
+    const w = mount(MclFooterA, { props: { ...props, logoAlt: '' } })
+    expect(titleIdOf(w)).toBeTruthy()
+    expect(logoLink(w).attributes('aria-labelledby')).toBe(titleIdOf(w))
+    expect(w.find('img').attributes('alt')).toBe('')
+  })
+
+  it('treats a whitespace-only logoAlt like unset', () => {
+    const w = mount(MclFooterA, { props: { ...props, logoAlt: '  ' } })
+    expect(titleIdOf(w)).toBeTruthy()
+    expect(logoLink(w).attributes('aria-labelledby')).toBe(titleIdOf(w))
+    expect(w.find('img').attributes('alt')).toBe('')
+  })
+
+  it('names the logo link by logoAlt when set', () => {
+    const w = mount(MclFooterA, { props: { ...props, logoAlt: 'MCL logo' } })
+    expect(w.find('img').attributes('alt')).toBe('MCL logo')
+    expect(logoLink(w).attributes('aria-labelledby')).toBeUndefined()
+  })
+
+  it('gives two footers on one page different title ids', () => {
+    // useId() is unique per app, so both footers must share one app.
+    const w = mount({
+      render: () => [h(MclFooterA, props), h(MclFooterA, props)],
+    })
+    const ids = w.findAll('h2').map((t) => t.attributes('id'))
+    expect(ids).toHaveLength(2)
+    expect(ids[0]).toBeTruthy()
+    expect(ids[0]).not.toBe(ids[1])
+    const labelledBy = w
+      .findAll('a[href="/"]:not(.nav__text)')
+      .map((a) => a.attributes('aria-labelledby'))
+    expect(labelledBy).toEqual(ids)
+  })
+
+  it('renders the title at titleLevel', () => {
+    const w = mount(MclFooterA, { props: { ...props, titleLevel: 'h3' } })
+    expect(w.find('h2').exists()).toBe(false)
+    const h3 = w.find('h3')
+    expect(h3.attributes('id')).toBeTruthy()
+    expect(h3.find('span').text()).toBe('Footer')
+    expect(logoLink(w).attributes('aria-labelledby')).toBe(h3.attributes('id'))
+  })
+
+  it('says a _blank menu link opens a new tab', () => {
+    const items = [
+      { title: 'Blog', url: '/b', target: '_blank' as const },
+      { title: 'Home', url: '/' },
+    ]
+    const w = mount(MclFooterA, {
+      props: { ...props, menuItems: items, secondaryMenuItems: items },
+    })
+    const links = w.findAll('a.nav__text')
+    expect(links).toHaveLength(4)
+    for (const link of links) {
+      const blank = link.attributes('target') === '_blank'
+      expect(link.find('.sr-only').exists()).toBe(blank)
+      if (blank) {
+        expect(link.find('.sr-only').text()).toBe(NEW_TAB)
+        expect(link.text()).toContain('Blog')
+      }
+    }
+  })
+
+  it("keeps the highlight bar as the menu link's next sibling", () => {
+    const w = mount(MclFooterA, { props })
+    const link = w.find('a.nav__text').element
+    expect(link.nextElementSibling?.classList.contains('nav__decorator')).toBe(
+      true,
+    )
+  })
+
+  it('gives menu links a focus-visible ring whatever showHighlight is', () => {
+    for (const showHighlight of [true, false]) {
+      const w = mount(MclFooterA, { props: { ...props, showHighlight } })
+      const classes = w.find('a.nav__text').classes()
+      expect(classes).toContain('focus-visible:mcl-focus-ring')
+      expect(classes).not.toContain('outline-none')
+    }
+  })
+
+  it('says a _blank logo link opens a new tab, without logoAlt', () => {
+    const w = mount(MclFooterA, {
+      props: { ...props, logoLinkTarget: '_blank' },
+    })
+    const span = logoLink(w).find('.sr-only')
+    expect(span.text()).toBe(NEW_TAB)
+    const spanId = span.attributes('id')!
+    expect(spanId).toBeTruthy()
+    expect(logoLink(w).attributes('aria-labelledby')).toBe(
+      `${titleIdOf(w)} ${spanId}`,
+    )
+  })
+
+  it('says a _blank logo link opens a new tab, with logoAlt', () => {
+    const w = mount(MclFooterA, {
+      props: { ...props, logoAlt: 'MCL logo', logoLinkTarget: '_blank' },
+    })
+    expect(logoLink(w).attributes('aria-labelledby')).toBeUndefined()
+    expect(logoLink(w).find('.sr-only').text()).toBe(NEW_TAB)
   })
 })

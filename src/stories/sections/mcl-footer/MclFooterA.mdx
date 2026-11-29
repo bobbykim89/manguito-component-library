@@ -23,7 +23,14 @@ import { MclFooterA } from '@bobbykim/mcl-footer'
 </script>
 
 <template>
-  <mcl-footer-a></mcl-footer-a>
+  <mcl-footer-a
+    title="My Site"
+    logo="/logo.svg"
+    logo-alt="My Site home"
+    logo-link="/"
+    social-icon-color="light-1"
+    :menu-items="[{ title: 'About', url: '/about' }]"
+  ></mcl-footer-a>
 </template>
 ```
 
@@ -37,6 +44,14 @@ import { MclFooterA } from '@bobbykim/mcl-footer'
 
 - `navLabel` (default `"Footer"`) names the footer's `<nav>` landmark, so it stays distinct from the header's.
 - Social links open in a new tab, and their names say so (for example "GitHub (opens in new tab)").
+- **Logo link name.** Set `logoAlt` to name the logo link, for example "My Site home". Without it (unset or `''`), the logo image is treated as decorative and the link is named by the footer title. That works when the title is the site name; if your title is a tagline, set `logoAlt`.
+- **`titleLevel`** (default `'h2'`) sets the title's heading element. Pick the level that fits your page outline; the look comes from `titleSize`.
+- **New-tab links.** Menu items with `target: '_blank'`, and the logo link with `logoLinkTarget: '_blank'`, carry hidden text "(opens in a new tab)".
+- **Focus.** Menu links show a focus ring for keyboard users, whether or not `showHighlight` is on.
+
+## Keyboard
+
+- **Tab** / **Shift+Tab** move through the logo link, the social links and the menu links in reading order. The footer adds no other keys.
 
 ## Slot
 
@@ -45,4 +60,4 @@ import { MclFooterA } from '@bobbykim/mcl-footer'
 ## Events
 
 - `logo-click` - (event: Event, link: string, target: CtaTarget) - event fired on logo image click
-- `menu-click` - (event: Event, item: MenuItemType) - event fired on menu item click
+- `menu-click` - (event: Event, item: MenuItemType) - event fired on menu item click. Identify the link from `item` (or `event.currentTarget`): `event.target` can be the title `<span>` inside the link.
