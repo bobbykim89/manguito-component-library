@@ -34,6 +34,10 @@ import {MclCollapseB} from '@bobbykim/mcl-collapse'
 
 <Controls of={Stories.MclCollapseBExample} />
 
+## Accessibility
+
+- **`titleLevel`** is opt-in. Unset (the default), the trigger is a plain button with no heading, which suits a single disclosure. Set it (for example `'h3'`) when the items are sections of the page, such as an FAQ accordion: the trigger is then wrapped in that heading (`<h3><button>…</button></h3>`), so screen-reader users can move between items by heading. The look comes from `titleSize` either way.
+
 ## Events
 
 - `collapse-open` - (visible: boolean, title: string) - Emitted when collapse component opens
