@@ -35,10 +35,16 @@ describe('MclHeroB accessibility (#134)', () => {
     }
   })
 
-  it('renders no slot wrapper without slot content', () => {
+  it('keeps the desktop spacer below the title without slot content', () => {
+    // Before #134 the hidden wrapper still held md:mt-sm from md up, which
+    // spaced the title off the bottom; removing it moved the title 24px.
     const w = mount(MclHeroB, { props: base })
     const block = w.find('.container > div').element
-    expect(block.children).toHaveLength(1)
-    expect(block.firstElementChild!.tagName).toBe('H1')
+    expect(block.children).toHaveLength(2)
+    const spacer = block.children[1]
+    expect(spacer.children).toHaveLength(0)
+    expect(spacer.textContent).toBe('')
+    expect(spacer.classList.contains('md:mt-sm')).toBe(true)
+    expect(spacer.classList.contains('mt-xs')).toBe(false)
   })
 })

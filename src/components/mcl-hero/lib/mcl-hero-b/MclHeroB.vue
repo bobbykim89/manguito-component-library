@@ -155,7 +155,12 @@ const gradientColorClass = computed<string>(() => {
             >
             </span>
           </component>
-          <div v-if="slots.default" class="mt-xs w-full md:mt-sm md:w-3/4">
+          <!-- Always rendered: without slot content it is the md:mt-sm spacer
+               that has always sat below the title from md up. -->
+          <div
+            class="w-full md:mt-sm md:w-3/4"
+            :class="{ 'mt-xs': slots.default }"
+          >
             <slot />
           </div>
         </div>
