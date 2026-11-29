@@ -13,6 +13,9 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite'
 const meta: Meta<typeof MclHeroA> = {
   title: 'Sections/Hero/MclHeroA',
   component: MclHeroA,
+  parameters: {
+    a11y: { test: 'error' },
+  },
   argTypes: {
     title: textControllers({
       name: 'title',
@@ -57,8 +60,8 @@ const meta: Meta<typeof MclHeroA> = {
     subTitleLevel: headingLevelControllers({
       name: 'sub-title-level',
       required: false,
-      description: 'assigns heading level of sub title',
-      defaultValue: 'h3',
+      description:
+        'heading element for the sub title; unset renders a <p> (the look comes from sub-title-size)',
       category: 'Title Block',
     }),
     subTitleSize: headingTextControllers({
@@ -93,6 +96,13 @@ const meta: Meta<typeof MclHeroA> = {
       name: 'bg-image',
       required: true,
       description: 'assigns image url for hero section',
+      category: 'Image Block',
+    }),
+    imageAlt: textControllers({
+      name: 'image-alt',
+      required: false,
+      description:
+        'describes an informative image for screen readers; leave unset for a decorative one',
       category: 'Image Block',
     }),
     imgPosition: xDirControllers({
@@ -144,13 +154,13 @@ const meta: Meta<typeof MclHeroA> = {
     titleColor: 'dark-3',
     showSubTitle: false,
     subTitle: 'Lorem ipsum',
-    subTitleLevel: 'h3',
     subTitleSize: 'md',
     subTitleColor: 'dark-3',
     showHighlight: false,
     highlightColor: 'warning',
     imageSource:
       'https://res.cloudinary.com/dwgni1x3t/image/upload/c_scale,w_1200/q_auto/v1650675406/ManguitoPage/hl38duquvda0ilultyqb.jpg',
+    imageAlt: 'A rosy-faced lovebird perched on a cable beside a keyboard',
     imgPosition: 'right',
     bgColor: 'white',
     mobileImageBlur: false,
