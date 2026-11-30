@@ -10,6 +10,9 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite'
 const meta: Meta<typeof MclContainerA> = {
   title: 'Sections/Container/MclContainerA',
   component: MclContainerA,
+  parameters: {
+    a11y: { test: 'error' },
+  },
   argTypes: {
     sectionBg: colorControllers({
       name: 'section-bg',

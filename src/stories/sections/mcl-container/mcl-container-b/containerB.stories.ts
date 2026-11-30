@@ -6,10 +6,14 @@ import {
 } from '@/assets/composables'
 import { MclContainerB } from '@/components/mcl-container/lib'
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
+import { expect } from 'storybook/test'
 
 const meta: Meta<typeof MclContainerB> = {
   title: 'Sections/Container/MclContainerB',
   component: MclContainerB,
+  parameters: {
+    a11y: { test: 'error' },
+  },
   argTypes: {
     title: textControllers({
       name: 'title',
@@ -61,7 +65,8 @@ const meta: Meta<typeof MclContainerB> = {
     imageAlt: textControllers({
       name: 'image-alt',
       required: true,
-      description: 'assigns image alt text for parallax image',
+      description:
+        'describes the parallax image; pass an empty string for a decorative image',
       category: 'Image',
     }),
   },
@@ -90,4 +95,17 @@ export const MclContainerBExample: Story = {
     template:
       '<mcl-container-b v-bind="args"><template #content><div>Lorem ipsum dolor sit, amet consectetur adipisicing elit. Ipsa enim, maxime est veniam consequatur animi omnis modi at labore corrupti illo, blanditiis ducimus, tempora vel voluptas suscipit aliquam! Unde dicta enim hic esse facere delectus vero minima sunt dignissimos, veniam cumque asperiores nemo natus libero saepe, eaque, aspernatur id quibusdam.</div></template></mcl-container-b>',
   }),
+}
+
+// image-alt="" marks the image decorative: hidden from assistive tech instead
+// of an unnamed role="img" (#138).
+export const MclContainerBDecorativeImage: Story = {
+  ...MclContainerBExample,
+  name: 'MclContainerB Decorative Image',
+  args: { imageAlt: '' },
+  play: async ({ canvasElement }) => {
+    const image = canvasElement.querySelector('.bg-image')!
+    await expect(image).toHaveAttribute('aria-hidden', 'true')
+    await expect(image).not.toHaveAttribute('role')
+  },
 }
