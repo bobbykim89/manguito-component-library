@@ -1,6 +1,7 @@
 import {
   booleanControllers,
   colorControllers,
+  headingLevelControllers,
   headingTextControllers,
   textControllers,
 } from '@/assets/composables'
@@ -12,6 +13,9 @@ import CollapseBAccordion from './CollapseBAccordion.vue'
 const meta: Meta<typeof MclCollapseB> = {
   title: 'Components/Collapse/MclCollapseB',
   component: MclCollapseB,
+  parameters: {
+    a11y: { test: 'error' },
+  },
   argTypes: {
     collapseId: textControllers({
       name: 'collapse-id',
@@ -32,6 +36,13 @@ const meta: Meta<typeof MclCollapseB> = {
       required: true,
       description: 'assigns title text on the tab',
       defaultValue: undefined,
+      category: 'Title Block',
+    }),
+    titleLevel: headingLevelControllers({
+      name: 'title-level',
+      required: false,
+      description:
+        'heading element that wraps the trigger; unset: no heading (the look comes from title-size)',
       category: 'Title Block',
     }),
     titleSize: headingTextControllers({
@@ -126,6 +137,15 @@ export const AccordionExample: Story = {
     components: { 'collapse-b-accordion': CollapseBAccordion },
     template: '<collapse-b-accordion></collapse-b-accordion>',
   }),
+  // An accordion of sections shows the recommended pattern: each trigger
+  // inside an h3 (#137).
+  play: async ({ canvas }) => {
+    const headings = canvas.getAllByRole('heading', { level: 3 })
+    await expect(headings).toHaveLength(4)
+    for (const heading of headings) {
+      await expect(heading.querySelector('button')).not.toBeNull()
+    }
+  },
 }
 
 export const MclCollapseBOpened: Story = {
@@ -138,5 +158,20 @@ export const MclCollapseBOpened: Story = {
       expect(trigger).toHaveAttribute('aria-expanded', 'true'),
     )
     await waitFor(() => expect(canvas.getByRole('region')).toBeVisible())
+  },
+}
+
+// With titleLevel set, the trigger sits inside that heading (#137).
+export const MclCollapseBWithHeading: Story = {
+  ...MclCollapseBExample,
+  name: 'MclCollapseB With Heading',
+  args: { titleLevel: 'h2' },
+  play: async ({ canvas }) => {
+    const heading = canvas.getByRole('heading', {
+      level: 2,
+      name: 'Collapse B',
+    })
+    const trigger = canvas.getByRole('button', { name: 'Collapse B' })
+    await expect(heading).toContainElement(trigger)
   },
 }

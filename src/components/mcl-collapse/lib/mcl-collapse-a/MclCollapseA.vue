@@ -1,5 +1,9 @@
 <script setup lang="ts">
-import type { ColorPalette, HeadingSize } from '@bobbykim/manguito-theme'
+import type {
+  ColorPalette,
+  HeadingLevel,
+  HeadingSize,
+} from '@bobbykim/manguito-theme'
 import { generateClass, Collapse } from '@bobbykim/manguito-theme'
 import { computed, ref } from 'vue'
 
@@ -11,6 +15,8 @@ const props = withDefaults(
     showHighlight?: boolean
     highlightColor?: ColorPalette
     title: string
+    /** Heading element that wraps the trigger. The look comes from `titleSize`. */
+    titleLevel?: HeadingLevel
     titleSize?: HeadingSize
     titleColor?: ColorPalette
     visible?: boolean
@@ -23,6 +29,7 @@ const props = withDefaults(
     rounded: false,
     showHighlight: true,
     highlightColor: 'secondary',
+    titleLevel: 'h3',
     titleSize: 'sm',
     titleColor: 'dark-3',
     visible: false,
@@ -104,16 +111,21 @@ const getTitleClass = (size: HeadingSize, color: ColorPalette): string => {
       ]"
     >
       <div class="flex items-center justify-between">
-        <button
-          type="button"
-          :id="`${collapseId}-trigger`"
-          :aria-expanded="isOpen"
-          :aria-controls="collapseId"
-          @click="collapseRef?.toggle()"
-          class="flex flex-1 cursor-pointer items-center bg-transparent py-xs text-left"
-        >
-          <h3 :class="getTitleClass(titleSize, titleColor)">{{ title }}</h3>
-        </button>
+        <!-- The heading wraps the trigger (APG accordion, #137). -->
+        <component :is="titleLevel" class="flex flex-1">
+          <button
+            type="button"
+            :id="`${collapseId}-trigger`"
+            :aria-expanded="isOpen"
+            :aria-controls="collapseId"
+            @click="collapseRef?.toggle()"
+            class="flex w-full flex-1 cursor-pointer items-center bg-transparent py-xs text-left"
+          >
+            <span :class="getTitleClass(titleSize, titleColor)">{{
+              title
+            }}</span>
+          </button>
+        </component>
         <div @click.stop class="cursor-default" v-if="slots['tab']">
           <slot name="tab"></slot>
         </div>

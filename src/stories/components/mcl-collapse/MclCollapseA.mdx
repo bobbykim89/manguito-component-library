@@ -33,6 +33,12 @@ import { MclCollapseA } from '@bobbykim/mcl-collapse'
 
 <Controls of={Stories.MclCollapseAExample} />
 
+## Accessibility
+
+- **The heading wraps the trigger.** The title renders as `<h3><button>…</button></h3>` (the WAI-ARIA accordion pattern), so screen-reader users can move between items by heading. The `#tab` slot sits beside the heading, not inside it.
+- **`titleLevel`** (default `'h3'`) sets the heading element. Pick the level that fits your page outline; the look comes from `titleSize`.
+- Controls you put in the `#tab` slot need their own accessible name, like any button (see the Tab slot example: an icon button with `aria-label` and `aria-pressed`).
+
 ## Events
 
 - `collapse-open` - (visible: boolean, title: string) - Emitted when collapse component opens

@@ -1,6 +1,7 @@
 import {
   booleanControllers,
   colorControllers,
+  headingLevelControllers,
   headingTextControllers,
   textControllers,
 } from '@/assets/composables'
@@ -13,6 +14,9 @@ import CollapseATabSlotExample from './CollapseATabSlotExample.vue'
 const meta: Meta<typeof MclCollapseA> = {
   title: 'Components/Collapse/MclCollapseA',
   component: MclCollapseA,
+  parameters: {
+    a11y: { test: 'error' },
+  },
   argTypes: {
     collapseId: textControllers({
       name: 'collapse-id',
@@ -33,6 +37,14 @@ const meta: Meta<typeof MclCollapseA> = {
       required: true,
       description: 'assigns title text on the tab',
       defaultValue: undefined,
+      category: 'Title Block',
+    }),
+    titleLevel: headingLevelControllers({
+      name: 'title-level',
+      required: false,
+      description:
+        'heading element that wraps the trigger (the look comes from title-size)',
+      defaultValue: 'h3',
       category: 'Title Block',
     }),
     titleSize: headingTextControllers({
@@ -106,6 +118,7 @@ const meta: Meta<typeof MclCollapseA> = {
     showHighlight: true,
     highlightColor: 'secondary',
     title: 'MCL Collapse A',
+    titleLevel: 'h3',
     titleSize: 'sm',
     titleColor: 'dark-3',
     visible: false,
@@ -158,5 +171,50 @@ export const MclCollapseAOpened: Story = {
       expect(trigger).toHaveAttribute('aria-expanded', 'true'),
     )
     await waitFor(() => expect(canvas.getByRole('region')).toBeVisible())
+  },
+}
+
+// The heading wraps the trigger, and the trigger works from the keyboard (#137).
+export const MclCollapseAKeyboard: Story = {
+  ...MclCollapseAExample,
+  name: 'MclCollapseA Keyboard',
+  play: async ({ canvas, userEvent }) => {
+    const heading = canvas.getByRole('heading', {
+      level: 3,
+      name: 'MCL Collapse A',
+    })
+    const trigger = canvas.getByRole('button', { name: 'MCL Collapse A' })
+    await expect(heading).toContainElement(trigger)
+    trigger.focus()
+    await userEvent.keyboard('{Enter}')
+    await waitFor(() =>
+      expect(trigger).toHaveAttribute('aria-expanded', 'true'),
+    )
+  },
+}
+
+// The tab-slot toggle is a real button: reachable with Tab, named, and it
+// reports its pressed state without toggling the panel (#137).
+export const MclCollapseATabSlotKeyboard: Story = {
+  ...MclCollapseAExample2,
+  name: 'MclCollapseA Tab Slot Keyboard',
+  play: async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole('button', {
+      name: 'MCL Collapse A Example',
+    })
+    trigger.focus()
+    await userEvent.tab()
+    const toggle = canvas.getByRole('button', { name: 'Mark as done' })
+    await expect(toggle).toHaveFocus()
+    // Same box as the old <div>: the button must not sit on a text line,
+    // which would grow the tab-slot wrapper and lift the icon.
+    const icon = toggle.querySelector('svg')!
+    await expect(toggle.parentElement!.getBoundingClientRect().height).toBe(
+      icon.getBoundingClientRect().height,
+    )
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    await userEvent.keyboard(' ')
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false')
   },
 }
