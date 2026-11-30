@@ -36,3 +36,9 @@ import { MclContainerB } from '@bobbykim/mcl-container'
 ### Slot
 
 - `#content`: default slot
+
+## Accessibility
+
+- **`imageAlt`** describes the parallax image for screen readers. Use a few words when the image carries meaning.
+- For a **decorative** image, pass `image-alt=""`. The image is then hidden from screen readers (`aria-hidden="true"`) instead of being announced as an unnamed image. A whitespace-only value counts as empty.
+- **`titleLevel`** (default `'h2'`) sets the title's heading element; pick the level that fits your page outline.

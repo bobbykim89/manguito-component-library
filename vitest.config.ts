@@ -14,6 +14,7 @@ export default defineConfig({
       './src/components/mcl-cards',
       './src/components/mcl-carousel',
       './src/components/mcl-hero',
+      './src/components/mcl-container',
       // Browser story tests (axe). Listed here so Storybook's sidebar test
       // runner finds them; `pnpm test` excludes them with `--project`.
       './vitest.storybook.config.ts',

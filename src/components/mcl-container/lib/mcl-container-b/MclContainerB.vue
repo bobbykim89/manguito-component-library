@@ -13,6 +13,7 @@ const props = withDefaults(
     sectionBgColor?: ColorPalette
     containerBgColor?: ColorPalette
     imageSource: string
+    /** Describes the image. `''` (or whitespace) marks it decorative. */
     imageAlt: string
     title: string
     titleLevel?: HeadingLevel
@@ -50,6 +51,10 @@ const titleClass = computed<string>(() => {
   return classArray.join(' ')
 })
 
+// An empty description marks the image decorative: hidden, not an unnamed
+// role="img" (#138).
+const imageAltText = computed<string>(() => props.imageAlt?.trim() ?? '')
+
 const parallaxImage = computed(() => {
   return {
     '--bg-image': `url('${props.imageSource}')`,
@@ -69,8 +74,9 @@ const parallaxImage = computed(() => {
     <div class="relative">
       <div
         class="bg-image absolute inset-0 bg-cover bg-fixed bg-top bg-no-repeat"
-        role="img"
-        :aria-label="imageAlt"
+        :role="imageAltText ? 'img' : undefined"
+        :aria-label="imageAltText || undefined"
+        :aria-hidden="imageAltText ? undefined : 'true'"
       ></div>
       <div
         class="relative z-10 container max-w-285 -translate-y-1/2 px-xs"
