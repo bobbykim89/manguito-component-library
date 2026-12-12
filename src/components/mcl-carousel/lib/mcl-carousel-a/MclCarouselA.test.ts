@@ -1,8 +1,12 @@
 import { mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { h, nextTick } from 'vue'
+import { hydrate } from '@mcl/test-utils/ssr'
 import type { MclCarouselASlotProps } from './index.types'
 import MclCarouselA from './MclCarouselA.vue'
+
+const XSS = 'Hi<img src=x onerror="alert(1)"><script>alert(2)</script>'
+const SAFE = 'A<br><em>b</em>'
 
 // #122: the arrows use the shared two-tone keyboard focus ring, not a ring in
 // the button colour (a light-4 ring was 1.37:1 on a light-2 card).
@@ -278,5 +282,40 @@ describe('MclCarouselA accessibility (#133)', () => {
   it('the row skips its slide animation under reduced motion', () => {
     mountCarousel()
     expect(row().classList).toContain('motion-reduce:transition-none')
+  })
+})
+
+describe('MclCarouselA HTML sanitizing', () => {
+  const base = { title: 'Fruit', content: [1, 2, 3] }
+
+  it('removes scripts and handlers from title, keeps allowed markup', () => {
+    const dirty = mount(MclCarouselA, { props: { ...base, title: XSS } }).html()
+    expect(dirty).not.toContain('onerror')
+    expect(dirty).not.toContain('<script')
+    expect(dirty).not.toContain('<img src="x"')
+    expect(dirty).toContain('Hi')
+    const safe = mount(MclCarouselA, { props: { ...base, title: SAFE } }).html()
+    expect(safe).toContain('A<br><em>b</em>')
+  })
+
+  it('removes scripts and handlers from tagLine, keeps allowed markup', () => {
+    const extra = { showTagLine: true }
+    const dirty = mount(MclCarouselA, {
+      props: { ...base, ...extra, tagLine: XSS },
+    }).html()
+    expect(dirty).not.toContain('onerror')
+    expect(dirty).not.toContain('<script')
+    expect(dirty).not.toContain('<img src="x"')
+    expect(dirty).toContain('Hi')
+    const safe = mount(MclCarouselA, {
+      props: { ...base, ...extra, tagLine: SAFE },
+    }).html()
+    expect(safe).toContain('A<br><em>b</em>')
+  })
+
+  it('hydrates with no warnings', async () => {
+    const r = await hydrate(() => h(MclCarouselA, { ...base, title: SAFE }))
+    expect(r.warnings).toEqual([])
+    r.unmount()
   })
 })
