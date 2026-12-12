@@ -38,7 +38,7 @@ const props = withDefaults(
 )
 
 const safeContents = computed<string[]>(() =>
-  props.content.map((i) => sanitizeHtml(i.content, 'rich')),
+  (props.content ?? []).map((i) => sanitizeHtml(i.content, 'rich')),
 )
 
 const buttonContainerRef = ref<HTMLElement>()

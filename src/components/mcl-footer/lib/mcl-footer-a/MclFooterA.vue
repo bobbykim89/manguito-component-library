@@ -74,7 +74,7 @@ const emit = defineEmits<{
 
 const safeTitle = useSanitizedHtml(() => props.title, 'inline')
 const safeMenuTitles = computed<string[]>(() =>
-  props.menuItems.map((item) => sanitizeHtml(item.title, 'inline')),
+  (props.menuItems ?? []).map((item) => sanitizeHtml(item.title, 'inline')),
 )
 const safeSecondaryMenuTitles = computed<string[]>(() =>
   (props.secondaryMenuItems ?? []).map((item) =>

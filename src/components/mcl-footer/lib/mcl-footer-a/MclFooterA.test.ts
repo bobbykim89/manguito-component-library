@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { mount, type VueWrapper } from '@vue/test-utils'
 import { h } from 'vue'
 import { hydrate } from '@mcl/test-utils/ssr'
@@ -243,5 +243,20 @@ describe('MclFooterA HTML sanitizing', () => {
     )
     expect(warnings).toEqual([])
     unmount()
+  })
+})
+
+describe('MclFooterA missing required props', () => {
+  it('renders without throwing when menuItems is undefined', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const rest: Partial<typeof props> = { ...props }
+    delete rest.menuItems
+    // Vue reports render errors through console.error instead of throwing.
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const wrapper = mount(MclFooterA, { props: rest as never })
+    expect(error).not.toHaveBeenCalled()
+    expect(wrapper.find('nav').exists()).toBe(true)
+    warn.mockRestore()
+    error.mockRestore()
   })
 })
