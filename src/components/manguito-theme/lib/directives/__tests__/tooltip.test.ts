@@ -190,3 +190,23 @@ describe('vTooltip Escape follows the host focus, not a descendant (#128 review)
     w.unmount()
   })
 })
+
+describe('vTooltip content sanitizing', () => {
+  afterEach(() => {
+    document.body.innerHTML = ''
+  })
+
+  it('uses the rich profile: keeps formatting, removes form controls', () => {
+    const Host = defineComponent({
+      setup: () => () =>
+        withDirectives(h('span', { id: 'host' }, 'host'), [
+          [vTooltip, '<b>tip</b><button>x</button>'],
+        ]),
+    })
+    const w = mount(Host, { attachTo: document.body })
+    const tip = document.querySelector('[role="tooltip"]')!
+    expect(tip.innerHTML).toContain('<b>tip</b>')
+    expect(tip.innerHTML).not.toContain('<button')
+    w.unmount()
+  })
+})

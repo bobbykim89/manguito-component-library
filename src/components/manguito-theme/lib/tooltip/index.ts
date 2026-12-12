@@ -1,7 +1,7 @@
-import DOMPurify from 'isomorphic-dompurify'
 import type { PropType } from 'vue'
 import { computed, defineComponent, h } from 'vue'
 import { generateClass } from '../theme'
+import { sanitizeHtml } from '../util/sanitizeHtml'
 import type { ColorPalette, Direction } from '../theme/static/theme.types'
 
 const DIRECTION_CLASS_MAP: Record<Direction, string> = {
@@ -73,7 +73,7 @@ export default defineComponent({
         id: props.id,
         class: classList.value,
         role: 'tooltip',
-        innerHTML: DOMPurify.sanitize(props.content),
+        innerHTML: sanitizeHtml(props.content, 'rich'),
         style: [tooltipWidth.value],
       })
   },

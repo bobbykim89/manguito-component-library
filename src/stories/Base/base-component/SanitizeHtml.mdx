@@ -1,0 +1,55 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './sanitize/sanitizeHtml.stories'
+
+<Meta of={Stories} />
+
+# Sanitize HTML
+
+Included in `@bobbykim/manguito-theme`
+
+## Why
+
+Several components render props with `v-html`. When those strings come from a consumer (a CMS, user input, an API), unsanitized markup is an XSS vector: `<img src=x onerror="...">`, `<script>`, `javascript:` URLs. `sanitizeHtml` cleans an HTML string before it reaches `v-html`.
+
+## `sanitizeHtml(html, profile)`
+
+```ts
+import { sanitizeHtml } from '@bobbykim/manguito-theme/util'
+
+sanitizeHtml('Hi<img src=x onerror="alert(1)">') // 'Hi'
+sanitizeHtml('<p>Hello</p><button>x</button>', 'rich') // '<p>Hello</p>'
+```
+
+`null`, `undefined` and `''` return `''`. The profile defaults to `'inline'`.
+
+## `useSanitizedHtml(source, profile)`
+
+```ts
+import { useSanitizedHtml } from '@bobbykim/manguito-theme/composable'
+
+const props = defineProps<{ title?: string }>()
+const safeTitle = useSanitizedHtml(() => props.title, 'inline')
+// <span v-html="safeTitle" />
+```
+
+`source` is a ref, getter or plain value. It returns a `ComputedRef<string>`.
+
+## Profiles
+
+| Profile  | Allowed tags                                                                                                  | Allowed attributes                                              | Forbidden                                                                                       |
+| -------- | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `inline` | `b`, `strong`, `i`, `em`, `u`, `s`, `small`, `mark`, `sub`, `sup`, `abbr`, `code`, `span`, `br`               | `class`, plus `title` on `abbr` only (no `data-*`, no `aria-*`) | Every other tag is removed; its text is kept                                                    |
+| `rich`   | DOMPurify's HTML profile: paragraphs, lists, headings, links, images, tables and other standard HTML elements | DOMPurify's HTML defaults, plus `target`; `style` is kept       | `form`, `input`, `button`, `textarea`, `select`, `option`, `style`, `iframe`, `object`, `embed` |
+
+## Notes
+
+- Under `rich`, `data:` image URLs are kept (DOMPurify's default).
+- The shared DOMPurify instance is never modified: no hooks or global config are set, so other code using DOMPurify is unaffected.
+- Slot content is not sanitized. Only strings passed through props and bound with `v-html` are.
+- The Tooltip (including `vTooltip` text) uses the `rich` profile.
+
+## Browser check
+
+This story runs the helper in a real browser and asserts the output equals what the node tests expect.
+
+<Canvas of={Stories.BrowserOutput} />
