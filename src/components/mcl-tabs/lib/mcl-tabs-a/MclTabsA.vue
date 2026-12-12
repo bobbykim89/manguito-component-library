@@ -292,7 +292,7 @@ watch(width, updateScrollButtons)
     </template>
     <template #tab-content>
       <TabContent
-        v-for="(item, idx) in content"
+        v-for="(_, idx) in content"
         :key="idx"
         :tab-number="idx"
         :id="generateTabId(idx)"
