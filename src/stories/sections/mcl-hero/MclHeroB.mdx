@@ -41,6 +41,10 @@ import { MclHeroB } from '@bobbykim/mcl-hero'
 
 -Default slot
 
+## HTML in props
+
+`title` accept inline HTML and are cleaned before rendering with the `inline` profile. Allowed tags: `b`, `strong`, `i`, `em`, `u`, `s`, `small`, `mark`, `sub`, `sup`, `abbr`, `code`, `span`, `br`. Scripts, event handlers and other markup are removed (text is kept). See [Sanitize HTML](?path=/docs/base-base-component-utilities-sanitize-html--docs).
+
 ## Accessibility
 
 - **`imageAlt`** describes the hero image for screen readers. The image is a CSS background, so the hero reads `imageAlt` from a visually hidden image element placed before the title. Set it to a few words when the image carries meaning; leave it unset for a decorative image, and nothing is announced. A whitespace-only value counts as unset.
