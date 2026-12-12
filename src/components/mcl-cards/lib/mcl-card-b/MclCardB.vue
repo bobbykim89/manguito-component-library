@@ -6,6 +6,7 @@ import type {
   HeadingSize,
 } from '@bobbykim/manguito-theme'
 import { generateClass } from '@bobbykim/manguito-theme'
+import { useSanitizedHtml } from '@bobbykim/manguito-theme/composable'
 import { computed } from 'vue'
 import {
   cardFocusRingClass,
@@ -52,6 +53,8 @@ defineSlots<{
 const emit = defineEmits<{
   (e: 'card-click', event: Event, item: CardClickEvent): void
 }>()
+const safeTitle = useSanitizedHtml(() => props.title, 'inline')
+
 const borderClass = computed<string>(() => {
   /**
    * @param {ColorPalette} borderColor
@@ -127,7 +130,7 @@ const handleCardClick = (e: Event): void => {
           :target="ctaAsLink ? ctaTarget : undefined"
           :class="stretchedTargetClass"
           @click="handleCardClick($event)"
-          ><span v-html="title"></span
+          ><span v-html="safeTitle"></span
           ><span v-if="opensNewTab" class="sr-only">
             (opens in a new tab)</span
           ></component

@@ -1,6 +1,11 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
+import { h } from 'vue'
+import { hydrate } from '@mcl/test-utils/ssr'
 import MclCardA from './MclCardA.vue'
+
+const XSS = 'Hi<img src=x onerror="alert(1)"><script>alert(2)</script>'
+const SAFE = 'A<br><em>b</em>'
 
 const mountA = (props = {}, slot = '<p>Body</p>') =>
   mount(MclCardA, {
@@ -135,5 +140,55 @@ describe('MclCardA', () => {
       expect(classes).toContain('motion-reduce:transition-none')
       expect(classes).toContain('motion-reduce:hover:scale-100')
     })
+  })
+})
+
+describe('MclCardA HTML sanitizing', () => {
+  const cases: [string, Record<string, unknown>, string][] = [
+    ['title', {}, 'title'],
+    [
+      'labelText (over the image)',
+      { showImage: true, showLabel: true },
+      'labelText',
+    ],
+    [
+      'labelText (no image)',
+      { showImage: false, showLabel: true },
+      'labelText',
+    ],
+  ]
+
+  it.each(cases)(
+    'removes scripts and handlers from %s, keeps allowed markup',
+    (_name, extra, prop) => {
+      const dirty = mountA({ ...extra, [prop]: XSS }).html()
+      expect(dirty).not.toContain('onerror')
+      expect(dirty).not.toContain('<script')
+      expect(dirty).not.toContain('<img src="x"')
+      expect(dirty).toContain('Hi')
+      const safe = mountA({ ...extra, [prop]: SAFE }).html()
+      expect(safe).toContain('A<br><em>b</em>')
+    },
+  )
+
+  it('re-sanitizes when title changes', async () => {
+    const w = mountA({ title: 'Old' })
+    await w.setProps({ title: XSS })
+    expect(w.html()).not.toContain('onerror')
+    expect(w.html()).toContain('Hi')
+  })
+
+  it('renders an empty label when labelText is unset', () => {
+    const w = mountA({ showLabel: true, labelText: undefined })
+    expect(w.html()).not.toContain('undefined')
+    expect(w.html()).not.toContain('null')
+  })
+
+  it('hydrates with no warnings', async () => {
+    const r = await hydrate(() =>
+      h(MclCardA, { title: SAFE, imageSource: 'x.jpg' }),
+    )
+    expect(r.warnings).toEqual([])
+    r.unmount()
   })
 })
