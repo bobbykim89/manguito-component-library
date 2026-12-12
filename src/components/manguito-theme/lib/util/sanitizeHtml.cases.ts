@@ -97,6 +97,22 @@ export function runSanitizeCases() {
       })
     })
 
+    it('removes option in the rich profile', () => {
+      expect(sanitizeHtml('<option>o</option>', 'rich')).not.toContain(
+        '<option',
+      )
+    })
+
+    it('does not leak rich config into later inline calls', () => {
+      sanitizeHtml('<abbr title="a">A</abbr>', 'rich')
+      expect(sanitizeHtml('<span title="t">x</span>', 'inline')).toBe(
+        '<span>x</span>',
+      )
+      expect(sanitizeHtml('<abbr title="a">A</abbr>', 'inline')).toBe(
+        '<abbr title="a">A</abbr>',
+      )
+    })
+
     it('leaves the shared DOMPurify instance untouched', () => {
       sanitizeHtml('<div>x</div>', 'inline')
       sanitizeHtml('<button></button>', 'rich')
