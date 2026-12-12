@@ -7,6 +7,8 @@ import type {
   HeadingSize,
 } from '@bobbykim/manguito-theme'
 import { generateClass } from '@bobbykim/manguito-theme'
+import { useSanitizedHtml } from '@bobbykim/manguito-theme/composable'
+import { sanitizeHtml } from '@bobbykim/manguito-theme/util'
 import SocialIcons from './SocialIcons.vue'
 import type { MenuItemType, SocialUrl } from './index.types'
 import { computed, useId } from 'vue'
@@ -69,6 +71,16 @@ const emit = defineEmits<{
   (e: 'logo-click', event: Event, link: string, target: CtaTarget): void
   (e: 'menu-click', event: Event, item: MenuItemType): void
 }>()
+
+const safeTitle = useSanitizedHtml(() => props.title, 'inline')
+const safeMenuTitles = computed<string[]>(() =>
+  props.menuItems.map((item) => sanitizeHtml(item.title, 'inline')),
+)
+const safeSecondaryMenuTitles = computed<string[]>(() =>
+  (props.secondaryMenuItems ?? []).map((item) =>
+    sanitizeHtml(item.title, 'inline'),
+  ),
+)
 
 const titleId = useId()
 const logoNewTabId = useId()
@@ -173,7 +185,7 @@ const handleMenuItemClick = (e: Event, item: MenuItemType) => {
             :id="titleId"
             class="inline-block align-middle tracking-wider"
             :class="titleClass"
-            ><span v-html="title"></span
+            ><span v-html="safeTitle"></span
           ></component>
           <div class="px-xs md:px-0">
             <slot></slot>
@@ -197,7 +209,7 @@ const handleMenuItemClick = (e: Event, item: MenuItemType) => {
                 class="nav__text tracking-wide focus-visible:mcl-focus-ring"
                 :class="menuItemClass"
                 @click="handleMenuItemClick($event, item)"
-                ><span v-html="item.title"></span
+                ><span v-html="safeMenuTitles[i]"></span
                 ><span v-if="item.target === '_blank'" class="sr-only">
                   (opens in a new tab)</span
                 ></a
@@ -228,7 +240,7 @@ const handleMenuItemClick = (e: Event, item: MenuItemType) => {
                 class="nav__text tracking-wide focus-visible:mcl-focus-ring"
                 :class="menuItemClass"
                 @click="handleMenuItemClick($event, item)"
-                ><span v-html="item.title"></span
+                ><span v-html="safeSecondaryMenuTitles[i]"></span
                 ><span v-if="item.target === '_blank'" class="sr-only">
                   (opens in a new tab)</span
                 ></a

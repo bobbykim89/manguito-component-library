@@ -40,3 +40,28 @@ describe('MclFooterA (server) accessibility (#136)', () => {
     expect(link).toContain('(opens in a new tab)')
   })
 })
+
+const XSS = 'Hi<img src=x onerror="alert(1)"><script>alert(2)</script>'
+const SAFE = 'A<br><em>b</em>'
+
+describe('MclFooterA (server) sanitizing', () => {
+  const cases: [string, (v: string) => Record<string, unknown>][] = [
+    ['title', (v) => ({ title: v })],
+    ['menu item titles', (v) => ({ menuItems: [{ title: v, url: '/' }] })],
+    [
+      'secondary menu item titles',
+      (v) => ({ secondaryMenuItems: [{ title: v, url: '/s' }] }),
+    ],
+  ]
+  for (const [name, make] of cases) {
+    it(`server html sanitizes ${name}`, async () => {
+      const { html } = await renderOnServer(render(make(XSS)))
+      expect(html).not.toContain('onerror')
+      expect(html).not.toContain('<script')
+      expect(html).not.toContain('<img src="x"')
+      expect(html).toContain('Hi')
+      const safe = await renderOnServer(render(make(SAFE)))
+      expect(safe.html).toContain('A<br><em>b</em>')
+    })
+  }
+})
