@@ -178,8 +178,9 @@ describe('MclCardA HTML sanitizing', () => {
     expect(w.html()).toContain('Hi')
   })
 
-  it('renders an empty label when labelText is unset', () => {
-    const w = mountA({ showLabel: true, labelText: undefined })
+  it('renders an empty label when labelText is empty', () => {
+    const w = mountA({ showLabel: true, labelText: '' })
+    expect(w.get('span.absolute').text()).toBe('')
     expect(w.html()).not.toContain('undefined')
     expect(w.html()).not.toContain('null')
   })

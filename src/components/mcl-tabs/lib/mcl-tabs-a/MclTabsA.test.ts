@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount, type VueWrapper } from '@vue/test-utils'
 import { generateClass } from '@bobbykim/manguito-theme'
+import { sanitizeHtml } from '@bobbykim/manguito-theme/util'
 import { h, nextTick } from 'vue'
 import { hydrate } from '@mcl/test-utils/ssr'
 import MclTabsA from './MclTabsA.vue'
@@ -411,14 +412,32 @@ describe('MclTabsA sanitizing', () => {
   })
 
   it('hydrates sanitized content with no warnings', async () => {
+    const payload = '<p>A<em>b</em></p><img src=x onerror="alert(1)">'
     const r = await hydrate(() =>
       h(MclTabsA, {
         tabName: 'demo',
-        content: [{ title: 'T', content: '<p>A<em>b</em></p>' }],
+        content: [{ title: 'T', content: payload }],
       }),
     )
     await settle()
     expect(r.warnings).toEqual([])
+    // Vue skips innerHTML on hydration, so compare the server markup directly.
+    expect(panel(0).firstElementChild!.innerHTML).toBe(
+      sanitizeHtml(payload, 'rich'),
+    )
     r.unmount()
+  })
+})
+
+describe('MclTabsA missing required props', () => {
+  it('renders without throwing when content is undefined', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    // Vue reports render errors through console.error instead of throwing.
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const wrapper = mount(MclTabsA, { props: { tabName: 'demo' } as never })
+    expect(error).not.toHaveBeenCalled()
+    expect(wrapper.find('[role="tablist"]').exists()).toBe(true)
+    warn.mockRestore()
+    error.mockRestore()
   })
 })

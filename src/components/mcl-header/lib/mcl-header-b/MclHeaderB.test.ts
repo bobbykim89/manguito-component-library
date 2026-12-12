@@ -479,12 +479,17 @@ describe('MclHeaderB HTML sanitizing', () => {
     expect(safe).toContain('A<br><em>b</em>')
   })
 
-  it('sanitizes the title in the whole document', () => {
+  it('sanitizes the title in the whole document, desktop and mobile', async () => {
     const w = mount(MclHeaderB, {
       props: { ...props, title: XSS },
       attachTo: document.body,
     })
-    expect(document.body.innerHTML).not.toContain('onerror')
+    await nextTick()
+    menuButton().click()
+    await nextTick()
+    const html = document.body.innerHTML
+    expect(html).not.toContain('onerror')
+    expect(html.split('>Hi<').length - 1).toBe(2)
     w.unmount()
   })
 })
