@@ -34,3 +34,36 @@ describe('MclHeaderA dropdown (server, #131)', () => {
     expect(openTag).toContain('type="button"')
   })
 })
+
+const XSS = 'Hi<img src=x onerror="alert(1)"><script>alert(2)</script>'
+const SAFE = 'A<br><em>b</em>'
+
+describe('MclHeaderA (server) sanitizing', () => {
+  it('server html sanitizes title', async () => {
+    const { html } = await renderOnServer(() =>
+      h(MclHeaderA, { ...props, title: XSS }),
+    )
+    expect(html).not.toContain('onerror')
+    expect(html).not.toContain('<script')
+    expect(html).not.toContain('<img src="x"')
+    expect(html).toContain('Hi')
+    const safe = await renderOnServer(() =>
+      h(MclHeaderA, { ...props, title: SAFE }),
+    )
+    expect(safe.html).toContain('A<br><em>b</em>')
+  })
+
+  it('server html sanitizes menu item titles', async () => {
+    const { html } = await renderOnServer(() =>
+      h(MclHeaderA, { ...props, menuItems: [{ title: XSS, url: '/' }] }),
+    )
+    expect(html).not.toContain('onerror')
+    expect(html).not.toContain('<script')
+    expect(html).not.toContain('<img src="x"')
+    expect(html).toContain('Hi')
+    const safe = await renderOnServer(() =>
+      h(MclHeaderA, { ...props, menuItems: [{ title: SAFE, url: '/' }] }),
+    )
+    expect(safe.html).toContain('A<br><em>b</em>')
+  })
+})

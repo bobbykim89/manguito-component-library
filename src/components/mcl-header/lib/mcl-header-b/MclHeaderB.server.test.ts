@@ -38,3 +38,22 @@ describe('MclHeaderB sidebar collapse (server, #131)', () => {
     expect(openTag).toContain('type="button"')
   })
 })
+
+const XSS = 'Hi<img src=x onerror="alert(1)"><script>alert(2)</script>'
+const SAFE = 'A<br><em>b</em>'
+
+describe('MclHeaderB (server) sanitizing', () => {
+  it('server html sanitizes title', async () => {
+    const { html } = await renderOnServer(() =>
+      h(MclHeaderB, { ...props, title: XSS }),
+    )
+    expect(html).not.toContain('onerror')
+    expect(html).not.toContain('<script')
+    expect(html).not.toContain('<img src="x"')
+    expect(html).toContain('Hi')
+    const safe = await renderOnServer(() =>
+      h(MclHeaderB, { ...props, title: SAFE }),
+    )
+    expect(safe.html).toContain('A<br><em>b</em>')
+  })
+})

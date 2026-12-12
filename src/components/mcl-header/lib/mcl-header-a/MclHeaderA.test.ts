@@ -617,3 +617,65 @@ describe('MclHeaderA mobile collapse (#131)', () => {
     expect(toggle.classList.contains('outline-none')).toBe(false)
   })
 })
+
+const XSS = 'Hi<img src=x onerror="alert(1)"><script>alert(2)</script>'
+const SAFE = 'A<br><em>b</em>'
+
+describe('MclHeaderA HTML sanitizing', () => {
+  afterEach(() => {
+    document.body.innerHTML = ''
+  })
+
+  it('removes scripts and handlers from title, keeps allowed markup', () => {
+    const dirty = mount(MclHeaderA, { props: { ...props, title: XSS } }).html()
+    expect(dirty).not.toContain('onerror')
+    expect(dirty).not.toContain('<script')
+    expect(dirty).not.toContain('<img src="x"')
+    expect(dirty).toContain('Hi')
+    const safe = mount(MclHeaderA, { props: { ...props, title: SAFE } }).html()
+    expect(safe).toContain('A<br><em>b</em>')
+  })
+
+  it('removes scripts and handlers from menu item titles, keeps allowed markup', () => {
+    const dirty = mount(MclHeaderA, {
+      props: { ...props, menuItems: [{ title: XSS, url: '/' }] },
+    }).html()
+    expect(dirty).not.toContain('onerror')
+    expect(dirty).not.toContain('<script')
+    expect(dirty).not.toContain('<img src="x"')
+    expect(dirty).toContain('Hi')
+    const safe = mount(MclHeaderA, {
+      props: { ...props, menuItems: [{ title: SAFE, url: '/' }] },
+    }).html()
+    expect(safe).toContain('A<br><em>b</em>')
+  })
+
+  it('keeps the menu item sanitized in the desktop and the mobile menu', async () => {
+    const w = mount(MclHeaderA, {
+      props: { ...props, menuItems: [{ title: XSS, url: '/' }] },
+      attachTo: document.body,
+    })
+    await openDrawer()
+    const html = document.body.innerHTML
+    expect(html).not.toContain('onerror')
+    expect(html).not.toContain('<script')
+    const rendered = Array.from(
+      document.body.querySelectorAll('a[href="/"]'),
+    ).filter((a) => a.textContent?.trim() === 'Hi')
+    expect(rendered.length).toBeGreaterThanOrEqual(2)
+    w.unmount()
+  })
+
+  it('hydrates with no warnings with sanitized markup', async () => {
+    const r = await hydrate(() =>
+      h(MclHeaderA, {
+        ...props,
+        title: SAFE,
+        menuItems: [{ title: SAFE, url: '/' }],
+      }),
+    )
+    await settle()
+    expect(r.warnings).toEqual([])
+    r.unmount()
+  })
+})
