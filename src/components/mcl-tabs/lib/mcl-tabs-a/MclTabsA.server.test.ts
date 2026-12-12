@@ -39,3 +39,23 @@ describe('MclTabsA (server) accessibility (#132)', () => {
     expect(html).not.toContain('<h3')
   })
 })
+
+describe('MclTabsA (server) sanitizing', () => {
+  it('server html sanitizes tab content', async () => {
+    const { html } = await renderOnServer(() =>
+      h(MclTabsA, {
+        tabName: 'demo',
+        content: [
+          {
+            title: 'T',
+            content:
+              'Hi<img src=x onerror="alert(1)"><script>alert(2)</script>',
+          },
+        ],
+      }),
+    )
+    expect(html).not.toContain('onerror')
+    expect(html).not.toContain('<script')
+    expect(html).toContain('Hi')
+  })
+})

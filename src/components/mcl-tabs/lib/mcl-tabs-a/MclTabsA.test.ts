@@ -351,3 +351,74 @@ describe('MclTabsA scroll buttons (#132)', () => {
     }
   })
 })
+
+const XSS = 'Hi<img src=x onerror="alert(1)"><script>alert(2)</script>'
+
+describe('MclTabsA sanitizing', () => {
+  let wrapper: VueWrapper | undefined
+  afterEach(() => {
+    wrapper?.unmount()
+    wrapper = undefined
+    document.body.innerHTML = ''
+  })
+  const mountWith = (items: { title: string; content: string }[]) => {
+    wrapper = mount(MclTabsA, {
+      props: { tabName: 'demo', content: items },
+      attachTo: document.body,
+    })
+    return wrapper
+  }
+
+  it('removes scripts and event handlers from tab content', () => {
+    const html = mountWith([{ title: 'T', content: XSS }]).element.innerHTML
+    expect(html).not.toContain('onerror')
+    expect(html).not.toContain('<script')
+    expect(html).toContain('Hi')
+  })
+
+  it('keeps rich markup', () => {
+    const html = mountWith([
+      {
+        title: 'T',
+        content:
+          '<p>P</p><ul><li>L</li></ul><a href="/x" target="_blank">A</a>',
+      },
+    ]).element.innerHTML
+    expect(html).toContain('<p>P</p>')
+    expect(html).toContain('<ul><li>L</li></ul>')
+    expect(html).toContain('<a href="/x" target="_blank">A</a>')
+  })
+
+  it('removes form controls', () => {
+    const html = mountWith([{ title: 'T', content: '<form><input></form>' }])
+      .element.innerHTML
+    expect(html).not.toContain('<form')
+    expect(html).not.toContain('<input')
+  })
+
+  it('sanitizes the content of a tab opened by clicking it', async () => {
+    mountWith([
+      { title: 'ONE', content: '<p>one</p>' },
+      { title: 'TWO', content: XSS },
+    ])
+    await nextTick()
+    document.querySelectorAll<HTMLElement>('button[role="tab"]')[1].click()
+    await nextTick()
+    await settle()
+    expect(panel(1).style.display).not.toBe('none')
+    expect(panel(1).innerHTML).not.toContain('onerror')
+    expect(panel(1).textContent).toContain('Hi')
+  })
+
+  it('hydrates sanitized content with no warnings', async () => {
+    const r = await hydrate(() =>
+      h(MclTabsA, {
+        tabName: 'demo',
+        content: [{ title: 'T', content: '<p>A<em>b</em></p>' }],
+      }),
+    )
+    await settle()
+    expect(r.warnings).toEqual([])
+    r.unmount()
+  })
+})

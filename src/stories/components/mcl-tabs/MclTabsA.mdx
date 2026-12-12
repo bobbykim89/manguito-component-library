@@ -37,6 +37,10 @@ import { MclTabsA } from '@bobbykim/mcl-tabs'
 
 <Controls of={Stories.MclTabsAExample} />
 
+## HTML in props
+
+The `content` of each tab accepts rich HTML and is cleaned before rendering with the `rich` profile. Allowed tags are the standard HTML set (paragraphs, lists, links, headings, images, tables and so on), and `target` is allowed on links. Form controls (`form`, `input`, `button`, `textarea`, `select`, `option`), `style`, `iframe`, `object` and `embed` are removed, as are scripts, event handlers and `javascript:` URLs. The tab `title` is rendered as text and is not changed. See [Sanitize HTML](?path=/docs/base-base-component-utilities-sanitize-html--docs).
+
 ## Accessibility
 
 - **Tabs and panels.** Each tab has `role="tab"`, `aria-selected` and `aria-controls` pointing at its panel, and each panel (`role="tabpanel"`) is labelled by its tab. The ids come from `tabName`, so give each tab set on a page its own `tabName`.

@@ -15,6 +15,10 @@ export default defineProject({
         __dirname,
         '../manguito-theme/lib/directives/index.ts',
       ),
+      '@bobbykim/manguito-theme/util': resolve(
+        __dirname,
+        '../manguito-theme/lib/util/index.ts',
+      ),
       '@bobbykim/manguito-theme': resolve(
         __dirname,
         '../manguito-theme/lib/index.ts',
