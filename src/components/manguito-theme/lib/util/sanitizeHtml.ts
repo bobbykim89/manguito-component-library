@@ -45,6 +45,19 @@ const RICH_CONFIG = Object.freeze({
   ],
 })
 
+// In the browser isomorphic-dompurify is the shared dompurify singleton, so use a
+// private instance (own config and hooks). On the server keep the shared one.
+let instance: typeof DOMPurify | undefined
+function getPurify(): typeof DOMPurify {
+  if (!instance) {
+    instance =
+      typeof window !== 'undefined'
+        ? (DOMPurify as unknown as (w: Window) => typeof DOMPurify)(window)
+        : DOMPurify
+  }
+  return instance
+}
+
 /**
  * Sanitizes a consumer-supplied HTML string before it is bound with `v-html`.
  * `inline` keeps a small set of text-level tags; `rich` keeps general content
@@ -56,5 +69,5 @@ export function sanitizeHtml(
 ): string {
   if (!html) return ''
   const config = profile === 'rich' ? RICH_CONFIG : INLINE_CONFIG
-  return DOMPurify.sanitize(html, { ...config })
+  return getPurify().sanitize(html, { ...config })
 }

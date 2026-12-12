@@ -44,7 +44,7 @@ const safeTitle = useSanitizedHtml(() => props.title, 'inline')
 ## Notes
 
 - Under `rich`, `data:` image URLs are kept (DOMPurify's default).
-- The shared DOMPurify instance is never modified: no hooks or global config are set, so other code using DOMPurify is unaffected.
+- In the browser the helpers use their own DOMPurify instance, so app-level DOMPurify config and hooks and the helpers do not affect each other. On the server they share isomorphic-dompurify's instance, so an app that calls `setConfig` or `addHook` on isomorphic-dompurify server-side changes what the helpers produce there.
 - Slot content is not sanitized. Only strings passed through props and bound with `v-html` are.
 - The Tooltip (including `vTooltip` text) uses the `rich` profile.
 
