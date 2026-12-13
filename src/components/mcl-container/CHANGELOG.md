@@ -1,5 +1,14 @@
 # Change Log
 
+## 0.9.9
+
+### Patch Changes
+
+- d74cd0b: `MclContainerB`: an empty or whitespace-only `imageAlt` now marks the parallax image decorative (#138). The image is hidden from assistive tech (`aria-hidden="true"`) instead of being exposed as an unnamed `role="img"`. A non-empty description is trimmed and works as before.
+- Updated dependencies [8263abd]
+- Updated dependencies [65eaf81]
+  - @bobbykim/manguito-theme@1.7.0
+
 ## 0.9.8
 
 ### Patch Changes
