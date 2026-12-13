@@ -157,9 +157,9 @@ These rules apply when reviewing a pull request. Flag a finding only when it wou
 ### Flag
 
 - **Server rendering breaks.** `window`, `document` or another browser global reached during `setup` or at module top level instead of in `onMounted` or behind a client check, or markup that differs between the server and the browser (a hydration mismatch).
-- **Unsanitized HTML.** A `v-html` binding whose value doesn't come from `sanitizeHtml` (`@bobbykim/manguito-theme/util`) or `useSanitizedHtml` (`@bobbykim/manguito-theme/composable`). The only exception is markup the library writes itself, such as the SVG icons in `SocialIcons`.
+- **Unsanitized HTML.** A `v-html` binding, an `innerHTML` prop in a render function, or a DOM `innerHTML`/`insertAdjacentHTML` write whose value doesn't come from `sanitizeHtml` (`@bobbykim/manguito-theme/util`) or `useSanitizedHtml` (`@bobbykim/manguito-theme/composable`). The only exception is markup the library writes itself, such as the SVG icons in `SocialIcons`.
 - **Accessibility regressions.** Removed or wrong ARIA attributes, lost keyboard support, or broken focus management in overlays, collapses, tabs, dropdowns and forms.
-- **Public API changes without a changeset.** A change to a published package's props, emits, slots, exports or rendered output with no `.changeset/*.md` entry for that package, or with a bump that doesn't match (removing or renaming something needs `major`).
+- **Missing or wrong changesets.** A change to a published package (`src/components/*`) with no `.changeset/*.md` entry for it, including bug fixes. Or a bump that doesn't match `CONTRIBUTING.md`: breaking changes (removed or renamed props, emits, slots or exports, changed defaults) are `major` for `@bobbykim/manguito-theme` and `minor` for the 0.x `mcl-*` packages, and the changeset summary must say the change is breaking.
 - **New uses of deprecated APIs.** `vToggle`, `vCollapse`, `generateClassLegacy`, or a new call to `observeVisibleAttr`.
 - **Convention breaks.** Prop names that break the rules under "Prop naming conventions" above.
 - **Untested behaviour changes.** Changed component or utility behaviour with no test that would fail without the change.
