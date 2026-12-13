@@ -11,6 +11,7 @@ import {
   AccordionGroup,
   HeaderHorizontal,
 } from '@bobbykim/manguito-theme'
+import { useSanitizedHtml } from '@bobbykim/manguito-theme/composable'
 import { ref } from 'vue'
 import type { MenuCollapseType, MenuItemType } from '../common/index.types'
 import NavCollapse from './NavCollapse.vue'
@@ -74,6 +75,8 @@ const slots = defineSlots<{
   'content-right': any
   'mobile-bottom'(props: { headerClose: () => void }): any
 }>()
+const safeTitle = useSanitizedHtml(() => props.title, 'inline')
+
 const emit = defineEmits<{
   (e: 'toggle-drawer', event: Event, open: boolean): void
   (e: 'title-click', event: Event, url: string, target: CtaTarget): void
@@ -180,7 +183,7 @@ defineExpose({
               :is="titleLevel ?? 'span'"
               class="inline-block align-middle tracking-wider"
               :class="getTitleClass(titleSize, titleColor)"
-              ><span v-html="title"></span></component
+              ><span v-html="safeTitle"></span></component
             ><span v-if="titleBlockLinkTarget === '_blank'" class="sr-only">
               (opens in a new tab)</span
             >

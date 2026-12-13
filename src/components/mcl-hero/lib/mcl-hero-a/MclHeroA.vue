@@ -7,6 +7,7 @@ import type {
   OpacityRange,
 } from '@bobbykim/manguito-theme'
 import { generateClass } from '@bobbykim/manguito-theme'
+import { useSanitizedHtml } from '@bobbykim/manguito-theme/composable'
 import { computed } from 'vue'
 
 const props = withDefaults(
@@ -48,6 +49,9 @@ const props = withDefaults(
     filterOpacity: 30,
   },
 )
+
+const safeTitle = useSanitizedHtml(() => props.title, 'inline')
+const safeSubTitle = useSanitizedHtml(() => props.subTitle, 'inline')
 
 // The image is a CSS background, so it is described by a hidden span (#134).
 const imageAltText = computed<string>(() => props.imageAlt?.trim() ?? '')
@@ -151,7 +155,7 @@ const getTitleClass = (
                 class="pb-xs md:pb-sm"
                 :class="getTitleClass(titleLevel, titleSize, titleColor)"
               >
-                <span v-html="title"></span>
+                <span v-html="safeTitle"></span>
               </component>
               <!-- sub title -->
               <component
@@ -166,7 +170,7 @@ const getTitleClass = (
                   )
                 "
               >
-                <span v-html="subTitle"></span>
+                <span v-html="safeSubTitle"></span>
               </component>
             </div>
           </div>

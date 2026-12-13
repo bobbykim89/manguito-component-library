@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount, type VueWrapper } from '@vue/test-utils'
 import { generateClass } from '@bobbykim/manguito-theme'
+import { sanitizeHtml } from '@bobbykim/manguito-theme/util'
 import { h, nextTick } from 'vue'
 import { hydrate } from '@mcl/test-utils/ssr'
 import MclTabsA from './MclTabsA.vue'
@@ -349,5 +350,94 @@ describe('MclTabsA scroll buttons (#132)', () => {
       wrapper!.unmount()
       wrapper = undefined
     }
+  })
+})
+
+const XSS = 'Hi<img src=x onerror="alert(1)"><script>alert(2)</script>'
+
+describe('MclTabsA sanitizing', () => {
+  let wrapper: VueWrapper | undefined
+  afterEach(() => {
+    wrapper?.unmount()
+    wrapper = undefined
+    document.body.innerHTML = ''
+  })
+  const mountWith = (items: { title: string; content: string }[]) => {
+    wrapper = mount(MclTabsA, {
+      props: { tabName: 'demo', content: items },
+      attachTo: document.body,
+    })
+    return wrapper
+  }
+
+  it('removes scripts and event handlers from tab content', () => {
+    const html = mountWith([{ title: 'T', content: XSS }]).element.innerHTML
+    expect(html).not.toContain('onerror')
+    expect(html).not.toContain('<script')
+    expect(html).toContain('Hi')
+  })
+
+  it('keeps rich markup', () => {
+    const html = mountWith([
+      {
+        title: 'T',
+        content:
+          '<p>P</p><ul><li>L</li></ul><a href="/x" target="_blank">A</a>',
+      },
+    ]).element.innerHTML
+    expect(html).toContain('<p>P</p>')
+    expect(html).toContain('<ul><li>L</li></ul>')
+    expect(html).toContain('<a href="/x" target="_blank">A</a>')
+  })
+
+  it('removes form controls', () => {
+    const html = mountWith([{ title: 'T', content: '<form><input></form>' }])
+      .element.innerHTML
+    expect(html).not.toContain('<form')
+    expect(html).not.toContain('<input')
+  })
+
+  it('sanitizes the content of a tab opened by clicking it', async () => {
+    mountWith([
+      { title: 'ONE', content: '<p>one</p>' },
+      { title: 'TWO', content: XSS },
+    ])
+    await nextTick()
+    document.querySelectorAll<HTMLElement>('button[role="tab"]')[1].click()
+    await nextTick()
+    await settle()
+    expect(panel(1).style.display).not.toBe('none')
+    expect(panel(1).innerHTML).not.toContain('onerror')
+    expect(panel(1).textContent).toContain('Hi')
+  })
+
+  it('hydrates sanitized content with no warnings', async () => {
+    const payload = '<p>A<em>b</em></p><img src=x onerror="alert(1)">'
+    const r = await hydrate(() =>
+      h(MclTabsA, {
+        tabName: 'demo',
+        content: [{ title: 'T', content: payload }],
+      }),
+    )
+    await settle()
+    expect(r.warnings).toEqual([])
+    // Vue skips innerHTML on hydration, so compare the server markup directly.
+    expect(panel(0).firstElementChild!.innerHTML).toBe(
+      sanitizeHtml(payload, 'rich'),
+    )
+    r.unmount()
+  })
+})
+
+describe('MclTabsA missing required props', () => {
+  it('renders without throwing when content is undefined', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    // Vue reports render errors through console.error instead of throwing.
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const wrapper = mount(MclTabsA, { props: { tabName: 'demo' } as never })
+    expect(error).not.toHaveBeenCalled()
+    expect(wrapper.find('[role="tablist"]').exists()).toBe(true)
+    warn.mockRestore()
+    error.mockRestore()
   })
 })

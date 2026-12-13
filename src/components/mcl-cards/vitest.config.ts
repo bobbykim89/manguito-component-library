@@ -8,6 +8,10 @@ export default defineProject({
     alias: {
       // Subpath keys must come before the bare package name: Vite matches
       // alias entries in order with prefix semantics.
+      '@bobbykim/manguito-theme/composable': resolve(
+        __dirname,
+        '../manguito-theme/lib/composables/index.ts',
+      ),
       '@bobbykim/manguito-theme/util': resolve(
         __dirname,
         '../manguito-theme/lib/util/index.ts',

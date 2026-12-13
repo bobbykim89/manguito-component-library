@@ -7,6 +7,7 @@ import type {
   SpacingLevel,
 } from '@bobbykim/manguito-theme'
 import { generateClass } from '@bobbykim/manguito-theme'
+import { useSanitizedHtml } from '@bobbykim/manguito-theme/composable'
 import { useEventListener } from '@vueuse/core'
 import { computed, ref, useId } from 'vue'
 import type { BtnNav, MclCarouselASlotProps, SlideAttrs } from './index.types'
@@ -70,6 +71,9 @@ const { isPrevDisabled, isNextDisabled, goTo, reveal, visibleRange } =
   useCarouselSlide(slideContainer, sectionRef)
 
 // --- accessibility (#133) ---
+
+const safeTitle = useSanitizedHtml(() => props.title, 'inline')
+const safeTagLine = useSanitizedHtml(() => props.tagLine, 'inline')
 
 const titleId = useId()
 const rowId = useId()
@@ -222,14 +226,14 @@ const cardsGapClass = computed(() =>
             v-if="showTagLine"
             class="tracking-widest"
             :class="tagLineClass"
-            v-html="tagLine"
+            v-html="safeTagLine"
           ></span>
           <component
             :is="titleLevel"
             :id="titleId"
             class="tracking-wide"
             :class="titleClass"
-            ><span v-html="title"></span
+            ><span v-html="safeTitle"></span
           ></component>
         </div>
         <div

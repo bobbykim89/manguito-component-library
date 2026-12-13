@@ -5,6 +5,7 @@ import {
   TabContainer,
   TabContent,
 } from '@bobbykim/manguito-theme'
+import { sanitizeHtml } from '@bobbykim/manguito-theme/util'
 import { useElementSize } from '@vueuse/core'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import type { ContentType } from './index.types'
@@ -34,6 +35,10 @@ const props = withDefaults(
     rounded: true,
     showScrollButtons: true,
   },
+)
+
+const safeContents = computed<string[]>(() =>
+  (props.content ?? []).map((i) => sanitizeHtml(i.content, 'rich')),
 )
 
 const buttonContainerRef = ref<HTMLElement>()
@@ -287,12 +292,12 @@ watch(width, updateScrollButtons)
     </template>
     <template #tab-content>
       <TabContent
-        v-for="(item, idx) in content"
+        v-for="(_, idx) in content"
         :key="idx"
         :tab-number="idx"
         :id="generateTabId(idx)"
       >
-        <div v-html="item.content"></div>
+        <div v-html="safeContents[idx]"></div>
       </TabContent>
     </template>
   </TabContainer>

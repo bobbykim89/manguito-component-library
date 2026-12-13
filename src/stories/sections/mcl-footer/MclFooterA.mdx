@@ -40,6 +40,10 @@ import { MclFooterA } from '@bobbykim/mcl-footer'
 
 <Controls of={Stories.MclFooterAExample} />
 
+## HTML in props
+
+`title`, the `title` of each menu item and the `title` of each secondary menu item accept inline HTML and are cleaned before rendering with the `inline` profile. Allowed tags: `b`, `strong`, `i`, `em`, `u`, `s`, `small`, `mark`, `sub`, `sup`, `abbr`, `code`, `span`, `br`. Scripts, event handlers and other markup are removed (text is kept). See [Sanitize HTML](?path=/docs/base-base-component-utilities-sanitize-html--docs).
+
 ## Accessibility
 
 - `navLabel` (default `"Footer"`) names the footer's `<nav>` landmark, so it stays distinct from the header's.

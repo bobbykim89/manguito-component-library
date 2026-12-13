@@ -8,6 +8,7 @@ import type {
   OpacityRange,
 } from '@bobbykim/manguito-theme'
 import { generateClass } from '@bobbykim/manguito-theme'
+import { useSanitizedHtml } from '@bobbykim/manguito-theme/composable'
 import { getGlassmorphismClass } from '@bobbykim/manguito-theme/util'
 import { computed, useId } from 'vue'
 import {
@@ -86,6 +87,9 @@ const emit = defineEmits<{
   (e: 'card-click', event: Event, item: CardClickEvent): void
   (e: 'card-btn-click', event: Event, item: CardClickEvent): void
 }>()
+
+const safeTitle = useSanitizedHtml(() => props.title, 'inline')
+const safeLabelText = useSanitizedHtml(() => props.labelText, 'inline')
 
 const bodyClass = computed<string>(() => {
   /**
@@ -216,7 +220,7 @@ const handleCardClick = (e: Event): void => {
         v-if="showLabel"
         class="absolute bottom-0 ml-xs inline-block translate-y-[50%] px-2xs py-3xs text-xs font-bold"
         :class="labelClass"
-        v-html="labelText"
+        v-html="safeLabelText"
       ></span>
     </div>
     <div class="flex h-full flex-col justify-between">
@@ -225,10 +229,10 @@ const handleCardClick = (e: Event): void => {
           v-if="!showImage && showLabel"
           class="mb-2xs inline-block px-2xs py-3xs text-xs font-bold"
           :class="labelClass"
-          v-html="labelText"
+          v-html="safeLabelText"
         ></span>
         <component :is="titleLevel" :id="titleId" :class="titleClass">
-          <span v-html="title"></span>
+          <span v-html="safeTitle"></span>
         </component>
         <div
           v-if="showHighlight"

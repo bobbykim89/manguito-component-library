@@ -460,3 +460,36 @@ describe('MclHeaderB sidebar collapse (#131)', () => {
     expect(one.classList.contains('before:left-full')).toBe(false)
   })
 })
+
+const XSS = 'Hi<img src=x onerror="alert(1)"><script>alert(2)</script>'
+const SAFE = 'A<br><em>b</em>'
+
+describe('MclHeaderB HTML sanitizing', () => {
+  afterEach(() => {
+    document.body.innerHTML = ''
+  })
+
+  it('removes scripts and handlers from title, keeps allowed markup', () => {
+    const dirty = mount(MclHeaderB, { props: { ...props, title: XSS } }).html()
+    expect(dirty).not.toContain('onerror')
+    expect(dirty).not.toContain('<script')
+    expect(dirty).not.toContain('<img src="x"')
+    expect(dirty).toContain('Hi')
+    const safe = mount(MclHeaderB, { props: { ...props, title: SAFE } }).html()
+    expect(safe).toContain('A<br><em>b</em>')
+  })
+
+  it('sanitizes the title in the whole document, desktop and mobile', async () => {
+    const w = mount(MclHeaderB, {
+      props: { ...props, title: XSS },
+      attachTo: document.body,
+    })
+    await nextTick()
+    menuButton().click()
+    await nextTick()
+    const html = document.body.innerHTML
+    expect(html).not.toContain('onerror')
+    expect(html.split('>Hi<').length - 1).toBe(2)
+    w.unmount()
+  })
+})

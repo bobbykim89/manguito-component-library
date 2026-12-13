@@ -5,6 +5,7 @@ import type {
   HeadingSize,
 } from '@bobbykim/manguito-theme'
 import { generateClass } from '@bobbykim/manguito-theme'
+import { useSanitizedHtml } from '@bobbykim/manguito-theme/composable'
 import { computed } from 'vue'
 
 const props = withDefaults(
@@ -36,6 +37,8 @@ const props = withDefaults(
 const slots = defineSlots<{
   default: any
 }>()
+const safeTitle = useSanitizedHtml(() => props.title, 'inline')
+
 // The image is a CSS background, so it is described by a hidden span (#134).
 const imageAltText = computed<string>(() => props.imageAlt?.trim() ?? '')
 const getBgImage = (img: string) => {
@@ -151,7 +154,7 @@ const gradientColorClass = computed<string>(() => {
             <span
               class="box-decoration-clone py-2xs"
               :class="titleHighlightClass"
-              v-html="title"
+              v-html="safeTitle"
             >
             </span>
           </component>

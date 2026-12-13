@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { BodyText, ColorPalette } from '@bobbykim/manguito-theme'
 import { generateClass } from '@bobbykim/manguito-theme'
+import { useSanitizedHtml } from '@bobbykim/manguito-theme/composable'
 import type { MenuItemType } from '../common/index.types'
 
 const props = withDefaults(
@@ -22,6 +23,8 @@ const props = withDefaults(
     asLink: true,
   },
 )
+
+const safeTitle = useSanitizedHtml(() => props.navItem.title, 'inline')
 
 const emit = defineEmits<{
   (e: 'nav-link', event: Event, item: MenuItemType): void
@@ -65,7 +68,7 @@ const handleNavLinkClick = (e: Event, item: MenuItemType) => {
         { underline: navItem.current && !showHighlight },
       ]"
       @click="handleNavLinkClick($event, navItem)"
-      ><span v-html="navItem.title"></span
+      ><span v-html="safeTitle"></span
       ><span v-if="navItem.target === '_blank'" class="sr-only">
         (opens in a new tab)</span
       ></a

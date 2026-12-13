@@ -58,6 +58,10 @@ When keyboard focus moves to a card out of view, the carousel slides to show it.
   - Bind `slideAttrs(i)` on each card's root element (`v-bind="slideAttrs(i)"`) to label it as slide "i + 1 of total" for screen readers. It is optional but recommended.
   - `setRef` is still passed but deprecated and does nothing; remove `:ref="(el) => setRef(el)"` bindings.
 
+## HTML in props
+
+`title` and `tagLine` accept inline HTML and are cleaned before rendering with the `inline` profile. Allowed tags: `b`, `strong`, `i`, `em`, `u`, `s`, `small`, `mark`, `sub`, `sup`, `abbr`, `code`, `span`, `br`. Scripts, event handlers and other markup are removed (text is kept). See [Sanitize HTML](?path=/docs/base-base-component-utilities-sanitize-html--docs).
+
 ## Accessibility
 
 - **Carousel region.** The section is a carousel (`aria-roledescription="carousel"`) named by its title.

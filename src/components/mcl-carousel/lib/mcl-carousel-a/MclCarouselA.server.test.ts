@@ -9,6 +9,9 @@ const render =
   () =>
     h(MclCarouselA, { title: 'Fruit', content: [1, 2, 3], ...props })
 
+const XSS = 'Hi<img src=x onerror="alert(1)"><script>alert(2)</script>'
+const SAFE = 'A<br><em>b</em>'
+
 describe('MclCarouselA (server) accessibility (#133)', () => {
   it('server html carries the carousel semantics', async () => {
     const { html } = await renderOnServer(render())
@@ -41,5 +44,33 @@ describe('MclCarouselA (server) accessibility (#133)', () => {
     const { html } = await renderOnServer(render({ titleLevel: 'h3' }))
     expect(html).toContain('<h3')
     expect(html).not.toContain('<h2')
+  })
+})
+
+describe('MclCarouselA (server) title sanitizing', () => {
+  it('server html removes scripts and handlers, keeps allowed markup', async () => {
+    const { html } = await renderOnServer(render({ title: XSS }))
+    expect(html).not.toContain('onerror')
+    expect(html).not.toContain('<script')
+    expect(html).not.toContain('<img src="x"')
+    expect(html).toContain('Hi')
+    const safe = await renderOnServer(render({ title: SAFE }))
+    expect(safe.html).toContain('A<br><em>b</em>')
+  })
+})
+
+describe('MclCarouselA (server) tagLine sanitizing', () => {
+  it('server html removes scripts and handlers, keeps allowed markup', async () => {
+    const { html } = await renderOnServer(
+      render({ showTagLine: true, tagLine: XSS }),
+    )
+    expect(html).not.toContain('onerror')
+    expect(html).not.toContain('<script')
+    expect(html).not.toContain('<img src="x"')
+    expect(html).toContain('Hi')
+    const safe = await renderOnServer(
+      render({ showTagLine: true, tagLine: SAFE }),
+    )
+    expect(safe.html).toContain('A<br><em>b</em>')
   })
 })

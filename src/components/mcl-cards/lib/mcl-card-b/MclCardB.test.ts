@@ -2,6 +2,9 @@ import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import MclCardB from './MclCardB.vue'
 
+const XSS = 'Hi<img src=x onerror="alert(1)"><script>alert(2)</script>'
+const SAFE = 'A<br><em>b</em>'
+
 const mountB = (props = {}, slot = '<p class="slot-text">Body</p>') =>
   mount(MclCardB, {
     props: { title: 'Mango', imageSource: 'x.jpg', ctaLink: '/next', ...props },
@@ -115,5 +118,17 @@ describe('MclCardB', () => {
       expect(wrapper.find('h3').exists()).toBe(false)
       expect(wrapper.get('img').attributes('alt')).toBe('')
     })
+  })
+})
+
+describe('MclCardB HTML sanitizing', () => {
+  it('removes scripts and handlers from title, keeps allowed markup', () => {
+    const dirty = mountB({ title: XSS }).html()
+    expect(dirty).not.toContain('onerror')
+    expect(dirty).not.toContain('<script')
+    expect(dirty).not.toContain('<img src="x"')
+    expect(dirty).toContain('Hi')
+    const safe = mountB({ title: SAFE }).html()
+    expect(safe).toContain('A<br><em>b</em>')
   })
 })

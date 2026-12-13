@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { mount, type VueWrapper } from '@vue/test-utils'
 import { h } from 'vue'
+import { hydrate } from '@mcl/test-utils/ssr'
 import MclFooterA from './MclFooterA.vue'
 
 const props = {
@@ -171,5 +172,91 @@ describe('MclFooterA accessibility (#136)', () => {
     })
     expect(logoLink(w).attributes('aria-labelledby')).toBeUndefined()
     expect(logoLink(w).find('.sr-only').text()).toBe(NEW_TAB)
+  })
+})
+
+const XSS = 'Hi<img src=x onerror="alert(1)"><script>alert(2)</script>'
+const SAFE = 'A<br><em>b</em>'
+
+const expectClean = (html: string) => {
+  expect(html).not.toContain('onerror')
+  expect(html).not.toContain('<script')
+  expect(html).not.toContain('<img src="x"')
+  expect(html).toContain('Hi')
+}
+
+describe('MclFooterA HTML sanitizing', () => {
+  it('removes scripts and handlers from title, keeps allowed markup', () => {
+    expectClean(mount(MclFooterA, { props: { ...props, title: XSS } }).html())
+    expect(
+      mount(MclFooterA, { props: { ...props, title: SAFE } }).html(),
+    ).toContain('A<br><em>b</em>')
+  })
+
+  it('removes scripts and handlers from menu item titles, keeps allowed markup', () => {
+    expectClean(
+      mount(MclFooterA, {
+        props: { ...props, menuItems: [{ title: XSS, url: '/' }] },
+      }).html(),
+    )
+    expect(
+      mount(MclFooterA, {
+        props: { ...props, menuItems: [{ title: SAFE, url: '/' }] },
+      }).html(),
+    ).toContain('A<br><em>b</em>')
+  })
+
+  it('removes scripts and handlers from secondary menu item titles, keeps allowed markup', () => {
+    expectClean(
+      mount(MclFooterA, {
+        props: { ...props, secondaryMenuItems: [{ title: XSS, url: '/s' }] },
+      }).html(),
+    )
+    expect(
+      mount(MclFooterA, {
+        props: { ...props, secondaryMenuItems: [{ title: SAFE, url: '/s' }] },
+      }).html(),
+    ).toContain('A<br><em>b</em>')
+  })
+
+  it('keeps the new-tab text on a sanitized _blank item', () => {
+    const w = mount(MclFooterA, {
+      props: {
+        ...props,
+        menuItems: [{ title: XSS, url: '/', target: '_blank' }],
+        secondaryMenuItems: [{ title: XSS, url: '/s', target: '_blank' }],
+      },
+    })
+    const links = w.findAll('a.nav__text')
+    expect(links).toHaveLength(2)
+    for (const a of links) {
+      expect(a.find('.sr-only').text()).toBe('(opens in a new tab)')
+    }
+  })
+
+  it('hydrates with no warnings with sanitized markup', async () => {
+    const { warnings, unmount } = await hydrate(() =>
+      h(MclFooterA, {
+        ...props,
+        menuItems: [{ title: SAFE, url: '/' }],
+      }),
+    )
+    expect(warnings).toEqual([])
+    unmount()
+  })
+})
+
+describe('MclFooterA missing required props', () => {
+  it('renders without throwing when menuItems is undefined', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const rest: Partial<typeof props> = { ...props }
+    delete rest.menuItems
+    // Vue reports render errors through console.error instead of throwing.
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const wrapper = mount(MclFooterA, { props: rest as never })
+    expect(error).not.toHaveBeenCalled()
+    expect(wrapper.find('nav').exists()).toBe(true)
+    warn.mockRestore()
+    error.mockRestore()
   })
 })

@@ -3,6 +3,8 @@ import { mount } from '@vue/test-utils'
 import MclHeroC from './MclHeroC.vue'
 
 const base = { title: 'Hero', imageSource: '/hero.jpg' }
+const XSS = 'Hi<img src=x onerror="alert(1)"><script>alert(2)</script>'
+const SAFE = 'A<br><em>b</em>'
 const ALT = 'A lovebird on a branch'
 
 describe('MclHeroC accessibility (#134)', () => {
@@ -21,5 +23,37 @@ describe('MclHeroC accessibility (#134)', () => {
       const w = mount(MclHeroC, { props: { ...base, imageAlt } })
       expect(w.find('[role="img"]').exists()).toBe(false)
     }
+  })
+})
+
+describe('MclHeroC HTML sanitizing', () => {
+  it('removes scripts and handlers from title, keeps allowed markup', () => {
+    const extra = {}
+    const dirty = mount(MclHeroC, {
+      props: { ...base, ...extra, title: XSS },
+    }).html()
+    expect(dirty).not.toContain('onerror')
+    expect(dirty).not.toContain('<script')
+    expect(dirty).not.toContain('<img src="x"')
+    expect(dirty).toContain('Hi')
+    const safe = mount(MclHeroC, {
+      props: { ...base, ...extra, title: SAFE },
+    }).html()
+    expect(safe).toContain('A<br><em>b</em>')
+  })
+
+  it('removes scripts and handlers from labelText, keeps allowed markup', () => {
+    const extra = { showLabel: true }
+    const dirty = mount(MclHeroC, {
+      props: { ...base, ...extra, labelText: XSS },
+    }).html()
+    expect(dirty).not.toContain('onerror')
+    expect(dirty).not.toContain('<script')
+    expect(dirty).not.toContain('<img src="x"')
+    expect(dirty).toContain('Hi')
+    const safe = mount(MclHeroC, {
+      props: { ...base, ...extra, labelText: SAFE },
+    }).html()
+    expect(safe).toContain('A<br><em>b</em>')
   })
 })

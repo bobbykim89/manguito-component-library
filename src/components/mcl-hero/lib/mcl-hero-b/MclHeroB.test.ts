@@ -3,6 +3,8 @@ import { mount } from '@vue/test-utils'
 import MclHeroB from './MclHeroB.vue'
 
 const base = { title: 'Hero', imageSource: '/hero.jpg' }
+const XSS = 'Hi<img src=x onerror="alert(1)"><script>alert(2)</script>'
+const SAFE = 'A<br><em>b</em>'
 const ALT = 'A lovebird on a branch'
 
 describe('MclHeroB accessibility (#134)', () => {
@@ -46,5 +48,22 @@ describe('MclHeroB accessibility (#134)', () => {
     expect(spacer.textContent).toBe('')
     expect(spacer.classList.contains('md:mt-sm')).toBe(true)
     expect(spacer.classList.contains('mt-xs')).toBe(false)
+  })
+})
+
+describe('MclHeroB HTML sanitizing', () => {
+  it('removes scripts and handlers from title, keeps allowed markup', () => {
+    const extra = {}
+    const dirty = mount(MclHeroB, {
+      props: { ...base, ...extra, title: XSS },
+    }).html()
+    expect(dirty).not.toContain('onerror')
+    expect(dirty).not.toContain('<script')
+    expect(dirty).not.toContain('<img src="x"')
+    expect(dirty).toContain('Hi')
+    const safe = mount(MclHeroB, {
+      props: { ...base, ...extra, title: SAFE },
+    }).html()
+    expect(safe).toContain('A<br><em>b</em>')
   })
 })
