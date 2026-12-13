@@ -17,7 +17,6 @@ The maintainer wants a second opinion on every pull request from a different mod
 ## Non-goals
 
 - No GitHub Actions workflow and no OpenAI secret.
-- `.agents/skills/` stays untracked, as the maintainer keeps it.
 - Enabling the review in ChatGPT settings is the maintainer's step, not part of this change.
 
 ## Anti-goals
