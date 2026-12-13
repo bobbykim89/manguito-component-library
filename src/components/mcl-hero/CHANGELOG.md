@@ -1,5 +1,23 @@
 # Change Log
 
+## 0.10.0
+
+### Minor Changes
+
+- f988006: Accessibility fixes for `MclHeroA`, `MclHeroB` and `MclHeroC` (#134).
+  - **New `imageAlt` prop on all three heroes.** The hero image is a CSS background, so screen readers couldn't describe it. With `imageAlt` set, the hero renders a visually hidden image element with that description before the title. Unset, `''` or whitespace only: nothing is rendered and the image stays decorative.
+  - **`MclHeroA` subtitle is a `<p>` by default.** Changes: `subTitleLevel` no longer defaults to `'h3'`, so a subtitle no longer adds a heading that skips a level. Set `subTitleLevel` to keep a heading. The look is unchanged.
+  - **`MclHeroB` shows its slot at every width.** Changes: slot content now appears below `md` (phones, and desktops at 200% zoom), full width there and three quarters from `md` as before. Without slot content the layout is unchanged at every width.
+  - **`MclHeroC` grows with its content.** It uses `min-height: 100vh` instead of `height: 100vh`, so content taller than the screen is no longer clipped. The look is unchanged when the content fits.
+  - **`MclHeroC`'s title is in the server-rendered HTML.** Before, server rendering produced an empty heading.
+
+### Patch Changes
+
+- 600ef23: `MclHeroA` (`title`, `subTitle`), `MclHeroB` (`title`), `MclHeroC` (`labelText`, `title`): HTML in these props is now sanitized before rendering (`inline` profile). Scripts, event handlers and `javascript:` URLs are removed, as is markup outside the allowed list (its text is kept).
+- Updated dependencies [8263abd]
+- Updated dependencies [65eaf81]
+  - @bobbykim/manguito-theme@1.7.0
+
 ## 0.9.8
 
 ### Patch Changes
