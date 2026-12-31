@@ -46,6 +46,8 @@ Do not use `git commit` directly — the Commitizen prompt ensures commit messag
 
 **Every PR that touches a publishable package must include a changeset.** A changeset records which packages changed and whether the bump is a `patch`, `minor`, or `major`.
 
+The exception is a PR that changes nothing users of the package receive, such as one that only edits `*.test.ts` files. Leave the changeset out, because it would publish a new version with nothing new in it. A package's source, styles, `README.md` and the dependencies in its `package.json` do reach users, so changes to those need one.
+
 ```bash
 pnpm changeset
 ```
