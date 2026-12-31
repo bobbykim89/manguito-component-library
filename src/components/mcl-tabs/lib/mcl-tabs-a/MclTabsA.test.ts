@@ -81,6 +81,16 @@ describe('MclTabsA accessibility (#132)', () => {
     expect(tabs()[0].id).not.toBe('')
   })
 
+  it('tabs still control their panels after tabName changes', async () => {
+    const w = mountTabs()
+    await nextTick()
+    await w.setProps({ tabName: 'other' })
+    tabs().forEach((tab, i) => {
+      expect(tab.getAttribute('aria-controls')).toBe(`other-tab-${i}`)
+      expect(document.getElementById(`other-tab-${i}`)).not.toBeNull()
+    })
+  })
+
   it('the selected tab is not disabled and is the only Tab stop', async () => {
     mountTabs()
     await nextTick()

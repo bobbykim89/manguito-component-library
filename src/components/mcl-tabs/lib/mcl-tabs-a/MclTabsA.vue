@@ -247,8 +247,7 @@ watch(width, updateScrollButtons)
           v-for="(item, idx) in content"
           :key="idx"
           type="button"
-          v-bind="tabAttrs(idx)"
-          :aria-controls="generateTabId(idx)"
+          v-bind="tabAttrs(idx, generateTabId(idx))"
           :class="[
             activeTab === idx ? activeBtnClass : inactiveBtnClass,
             rounded && 'rounded-lg',

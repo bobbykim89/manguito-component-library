@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { h, nextTick } from 'vue'
+import { h, nextTick, ref } from 'vue'
 import { hydrate } from '@mcl/test-utils/ssr'
 import TabContainer from './TabContainer.vue'
 import TabContent from './TabContent.vue'
@@ -20,7 +20,7 @@ const settle = () => new Promise((r) => setTimeout(r, 50))
 
 type TabSlot = {
   update: (n: number) => void
-  tabAttrs: (n: number) => Record<string, unknown>
+  tabAttrs: (n: number, panelId?: string) => Record<string, unknown>
 }
 
 // Three tabs bound with `tabAttrs`; `bound` picks which indexes bind it.
@@ -44,11 +44,12 @@ const renderBound =
         ),
     })
 
-const key = (el: Element, k: string) => {
+const key = (el: Element, k: string, init: KeyboardEventInit = {}) => {
   const e = new KeyboardEvent('keydown', {
     key: k,
     bubbles: true,
     cancelable: true,
+    ...init,
   })
   el.dispatchEvent(e)
   return e
@@ -158,6 +159,29 @@ describe('Tabs (client)', () => {
       r.unmount()
     })
 
+    // #146: these belong to the browser, e.g. Alt+ArrowLeft goes back.
+    it.each(['altKey', 'ctrlKey', 'metaKey'])(
+      'leaves the tab keys alone while %s is held',
+      async (modifier) => {
+        const r = await hydrate(renderBound())
+        // start in the middle, where every tab key would change the selection
+        tab(r.container, 1).click()
+        await nextTick()
+        await settle()
+        tab(r.container, 1).focus()
+        for (const k of ['ArrowLeft', 'ArrowRight', 'Home', 'End']) {
+          const e = key(tab(r.container, 1), k, { [modifier]: true })
+          await nextTick()
+          expect(e.defaultPrevented, k).toBe(false)
+          expect(document.activeElement, k).toBe(tab(r.container, 1))
+          expect(tab(r.container, 1).getAttribute('aria-selected'), k).toBe(
+            'true',
+          )
+        }
+        r.unmount()
+      },
+    )
+
     it('clicking a bound tab selects it', async () => {
       const r = await hydrate(renderBound())
       tab(r.container, 2).click()
@@ -207,6 +231,29 @@ describe('Tabs (client)', () => {
       expect(tab(r.container, 2).getAttribute('aria-controls')).toBe('p2')
       r.unmount()
     })
+  })
+
+  // #146: TabContent registers its id once, so a passed id is the current one.
+  it('aria-controls follows a panel id passed to tabAttrs', async () => {
+    const id = ref('before')
+    const r = await hydrate(() =>
+      h(TabContainer, null, {
+        'tab-button': ({ tabAttrs }: TabSlot) =>
+          h('button', { class: 'b0', ...tabAttrs(0, id.value) }, 'one'),
+        'tab-content': () =>
+          h(TabContent, { tabNumber: 0, id: id.value }, () => 'A'),
+      }),
+    )
+    await settle()
+    expect(r.warnings).toEqual([])
+    const controls = () =>
+      r.container.querySelector('.b0')!.getAttribute('aria-controls')
+    expect(controls()).toBe('before')
+    id.value = 'after'
+    await nextTick()
+    expect(r.container.querySelector('[role="tabpanel"]')!.id).toBe('after')
+    expect(controls()).toBe('after')
+    r.unmount()
   })
 
   describe('with measured heights', () => {
