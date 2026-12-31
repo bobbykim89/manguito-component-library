@@ -229,6 +229,27 @@ describe('MclHeaderB top-level links (#131)', () => {
     document.body.innerHTML = ''
   })
 
+  it.each([
+    ['Home', 'menu-click'],
+    ['SITE-TITLE', 'title-click'],
+  ])(
+    'clicking %s emits %s without Vue errors when there are no submenus',
+    async (text, event) => {
+      const errorHandler = vi.fn()
+      const warnHandler = vi.fn()
+      w = mount(MclHeaderB, {
+        props: { ...props, menuItems: linkItems },
+        global: { config: { errorHandler, warnHandler } },
+        attachTo: document.body,
+      })
+      linkByText(document.body, text).click()
+      await nextTick()
+      expect(w.emitted(event)).toHaveLength(1)
+      expect(errorHandler).not.toHaveBeenCalled()
+      expect(warnHandler).not.toHaveBeenCalled()
+    },
+  )
+
   it('a current top-level link has aria-current="page" and its highlight drawn', async () => {
     await mountB()
     const home = linkByText(document.body, 'Home')

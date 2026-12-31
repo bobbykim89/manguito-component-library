@@ -85,9 +85,7 @@ const closeDrawer = (): void => {
   componentRef.value?.headerClose()
 }
 const closeCollapse = (): void => {
-  for (let i = 0; i < collapseRef.value!.length; i++) {
-    collapseRef.value![i].closeCollapse()
-  }
+  collapseRef.value?.forEach((collapse) => collapse.closeCollapse())
 }
 const handleTitleClick = (e: Event) => {
   const { titleBlockAsLink, titleBlockLink, titleBlockLinkTarget } = props
