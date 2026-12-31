@@ -358,8 +358,9 @@ describe('MclHeaderA desktop dropdown (#131)', () => {
     c2.focus()
     c2.click()
     await nextTick()
-    await settle()
-    expect(linkByText(document.body, 'C2')).toBeUndefined()
+    await vi.waitFor(() =>
+      expect(linkByText(document.body, 'C2')).toBeUndefined(),
+    )
     expect(document.activeElement).toBe(toggle())
   })
 
