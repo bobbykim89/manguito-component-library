@@ -94,11 +94,16 @@ describe('MclDropdownA accessibility (#135)', () => {
   })
 })
 
-const key = (el: Element, k: string): KeyboardEvent => {
+const key = (
+  el: Element,
+  k: string,
+  init: KeyboardEventInit = {},
+): KeyboardEvent => {
   const e = new KeyboardEvent('keydown', {
     key: k,
     bubbles: true,
     cancelable: true,
+    ...init,
   })
   el.dispatchEvent(e)
   return e
@@ -180,6 +185,24 @@ describe('MclDropdownA arrow keys (#135)', () => {
     expect(key(toggle, 'ArrowUp').defaultPrevented).toBe(false)
     r.unmount()
   })
+
+  // #160: these belong to the browser, e.g. Cmd+ArrowDown scrolls to the end.
+  it.each(['altKey', 'ctrlKey', 'metaKey'])(
+    'leaves the arrows alone while %s is held',
+    async (modifier) => {
+      const r = await hydrate(renderA11y())
+      await open(r.container)
+      // in the middle, where both arrows would move
+      const two = itemOf(r.container, 'Item Two')
+      two.focus()
+      for (const k of ['ArrowDown', 'ArrowUp']) {
+        const e = key(two, k, { [modifier]: true })
+        expect(e.defaultPrevented, k).toBe(false)
+        expect(document.activeElement, k).toBe(two)
+      }
+      r.unmount()
+    },
+  )
 
   it('other keys are not prevented', async () => {
     const r = await hydrate(renderA11y())

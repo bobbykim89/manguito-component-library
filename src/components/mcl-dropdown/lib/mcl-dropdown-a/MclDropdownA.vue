@@ -134,6 +134,8 @@ const dropdownItemClick = (e: Event, item: DropdownItem): void => {
 // the position comes from the focused item, so Tab and the arrows agree.
 // Moves one item, stops at the ends, never scrolls the page.
 const onArrowKey = (e: KeyboardEvent): void => {
+  // Browser and OS shortcuts, e.g. Cmd+ArrowDown scrolls to the end (#160).
+  if (e.altKey || e.ctrlKey || e.metaKey) return
   if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
   const toggler = togglerRef.value
   if (!toggler || toggler.getAttribute('aria-expanded') !== 'true') return

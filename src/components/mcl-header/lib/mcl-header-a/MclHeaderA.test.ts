@@ -290,11 +290,16 @@ describe('MclHeaderA top-level links (#131)', () => {
   })
 })
 
-const key = (el: Element, k: string): KeyboardEvent => {
+const key = (
+  el: Element,
+  k: string,
+  init: KeyboardEventInit = {},
+): KeyboardEvent => {
   const e = new KeyboardEvent('keydown', {
     key: k,
     bubbles: true,
     cancelable: true,
+    ...init,
   })
   el.dispatchEvent(e)
   return e
@@ -423,6 +428,23 @@ describe('MclHeaderA desktop dropdown (#131)', () => {
     expect(e.defaultPrevented).toBe(true)
     expect(document.activeElement).toBe(toggle())
   })
+
+  // #160: these belong to the browser, e.g. Cmd+ArrowDown scrolls to the end.
+  it.each(['altKey', 'ctrlKey', 'metaKey'])(
+    'leaves the arrows alone while %s is held',
+    async (modifier) => {
+      mountA()
+      await open()
+      // in the middle, where both arrows would move
+      const c2 = linkByText(document.body, 'C2')
+      c2.focus()
+      for (const k of ['ArrowDown', 'ArrowUp']) {
+        const e = key(c2, k, { [modifier]: true })
+        expect(e.defaultPrevented, k).toBe(false)
+        expect(document.activeElement, k).toBe(c2)
+      }
+    },
+  )
 
   it('arrows with the dropdown closed are not handled', async () => {
     mountA()
