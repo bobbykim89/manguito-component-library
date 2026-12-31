@@ -1,5 +1,15 @@
 # Change Log
 
+## 0.9.1
+
+### Patch Changes
+
+- 791e2c2: Fix an error when clicking the title or a menu link in `MclHeaderB` with no submenus.
+- acff41b: `MclHeaderA`: browser shortcuts that use Alt, Ctrl or Meta with Arrow Up or Down, such as Cmd+Down (scroll to the end of the page), now work while a desktop dropdown is open instead of moving focus (#160).
+- Updated dependencies [4d5b2d5]
+- Updated dependencies [a44c044]
+  - @bobbykim/manguito-theme@2.0.0
+
 ## 0.9.0
 
 ### Minor Changes

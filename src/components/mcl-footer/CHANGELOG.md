@@ -1,5 +1,13 @@
 # Change Log
 
+## 0.11.1
+
+### Patch Changes
+
+- Updated dependencies [4d5b2d5]
+- Updated dependencies [a44c044]
+  - @bobbykim/manguito-theme@2.0.0
+
 ## 0.11.0
 
 ### Minor Changes

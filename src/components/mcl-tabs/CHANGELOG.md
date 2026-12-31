@@ -1,5 +1,14 @@
 # Change Log
 
+## 0.13.1
+
+### Patch Changes
+
+- 4d5b2d5: `MclTabsA`: browser shortcuts that use Alt, Ctrl or Meta with the arrow, Home or End keys, such as Alt+Left (Back), now work while a tab has focus instead of switching tabs (#146).
+- Updated dependencies [4d5b2d5]
+- Updated dependencies [a44c044]
+  - @bobbykim/manguito-theme@2.0.0
+
 ## 0.13.0
 
 ### Minor Changes

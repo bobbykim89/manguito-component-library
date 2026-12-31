@@ -1,5 +1,13 @@
 # Change Log
 
+## 0.9.10
+
+### Patch Changes
+
+- Updated dependencies [4d5b2d5]
+- Updated dependencies [a44c044]
+  - @bobbykim/manguito-theme@2.0.0
+
 ## 0.9.9
 
 ### Patch Changes
