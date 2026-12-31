@@ -40,6 +40,42 @@
   --text-xl: var(--mcl-text-size-xl, 1.25rem); /* 20px */
 }
 
+/*
+  Tailwind looks a named size up in --spacing-* before --container-*, so the
+  spacing names above would turn max-w-md into 2rem. Point max-w-*, min-w-* and
+  basis-* back at Tailwind's container widths (#126). w-* is left on the spacing
+  scale: the components use it.
+*/
+@theme inline {
+  --max-width-3xs: var(--container-3xs);
+  --max-width-2xs: var(--container-2xs);
+  --max-width-xs: var(--container-xs);
+  --max-width-sm: var(--container-sm);
+  --max-width-md: var(--container-md);
+  --max-width-lg: var(--container-lg);
+  --max-width-xl: var(--container-xl);
+  --max-width-2xl: var(--container-2xl);
+  --max-width-3xl: var(--container-3xl);
+  --min-width-3xs: var(--container-3xs);
+  --min-width-2xs: var(--container-2xs);
+  --min-width-xs: var(--container-xs);
+  --min-width-sm: var(--container-sm);
+  --min-width-md: var(--container-md);
+  --min-width-lg: var(--container-lg);
+  --min-width-xl: var(--container-xl);
+  --min-width-2xl: var(--container-2xl);
+  --min-width-3xl: var(--container-3xl);
+  --flex-basis-3xs: var(--container-3xs);
+  --flex-basis-2xs: var(--container-2xs);
+  --flex-basis-xs: var(--container-xs);
+  --flex-basis-sm: var(--container-sm);
+  --flex-basis-md: var(--container-md);
+  --flex-basis-lg: var(--container-lg);
+  --flex-basis-xl: var(--container-xl);
+  --flex-basis-2xl: var(--container-2xl);
+  --flex-basis-3xl: var(--container-3xl);
+}
+
 /* property for background opacity class which has been deprecated with tailwind v4 */
 @property --mcl-bg-opacity {
   syntax: '<percentage>';

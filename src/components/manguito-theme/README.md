@@ -128,6 +128,17 @@ Users can implement theme switching by changing CSS variables dynamically:
 @import '@bobbykim/manguito-theme/mcl-theme-v4.css';
 ```
 
+### Named sizes
+
+The theme's spacing names (`3xs` to `3xl`) are also Tailwind's names for container widths. They resolve like this:
+
+| Class                                               | Scale                      | `md`    |
+| --------------------------------------------------- | -------------------------- | ------- |
+| `max-w-*`, `min-w-*`, `basis-*`                     | Tailwind's container width | `28rem` |
+| `w-*`, `h-*`, `size-*`, `p-*`, `m-*`, `gap-*`, etc. | The theme's spacing        | `2rem`  |
+
+`w-*` is the one that differs from plain Tailwind, where `w-md` is `28rem`. To use the other scale, name the variable: `w-(--container-md)` is `28rem` and `max-w-(--spacing-md)` is `2rem`.
+
 ### Keyboard focus ring
 
 Buttons, form controls and carousel arrows share one keyboard focus ring: a
