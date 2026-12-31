@@ -1,5 +1,23 @@
 # Change Log
 
+## 2.0.0
+
+### Major Changes
+
+- a44c044: **Breaking:** `max-w-*`, `min-w-*` and `basis-*` with a named size (`3xs` to `3xl`) are Tailwind's container widths again (#126). The theme's spacing tokens used to replace them, so `max-w-md` was `2rem` instead of `28rem`.
+
+  What to change:
+  - If you relied on the small sizes, name the spacing variable: `max-w-md` becomes `max-w-(--spacing-md)`, and the same for `min-w-*` and `basis-*`.
+  - Workarounds such as `max-w-[28rem]` keep working and can go back to `max-w-md`.
+
+  Everything else stays on the theme's spacing scale, including `w-*`: `w-md` is still `2rem`. For Tailwind's width, use `w-(--container-md)`.
+
+### Minor Changes
+
+- 4d5b2d5: `TabContainer`: two accessibility fixes for tabs that bind `tabAttrs` (#146).
+  - `tabAttrs(index, panelId?)` takes the `id` of the tab's `TabContent`. Pass it and `aria-controls` is in the server HTML. Without it nothing changes: the attribute is added once the panels have mounted.
+  - Arrow Left/Right, Home and End are left to the browser while Alt, Ctrl or Meta is held, so shortcuts such as Alt+Left (Back) work while a tab has focus.
+
 ## 1.7.0
 
 ### Minor Changes
