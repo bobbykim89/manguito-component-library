@@ -21,8 +21,6 @@ describe('MclDropdownA (client)', () => {
   })
 })
 
-const settle = () => new Promise((r) => setTimeout(r, 50))
-
 const renderA11y =
   (extra: Record<string, unknown> = {}) =>
   () =>
@@ -84,8 +82,9 @@ describe('MclDropdownA accessibility (#135)', () => {
     item.focus()
     item.click()
     await nextTick()
-    await settle()
-    expect(r.container.textContent).not.toContain('Item Two')
+    await vi.waitFor(() =>
+      expect(r.container.textContent).not.toContain('Item Two'),
+    )
     expect(document.activeElement).toBe(toggleOf(r.container))
     expect(onItemClick).toHaveBeenCalledTimes(1)
     expect(onItemClick).toHaveBeenCalledWith(expect.any(Event), {

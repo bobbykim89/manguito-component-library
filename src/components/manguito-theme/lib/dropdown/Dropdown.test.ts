@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { h, nextTick } from 'vue'
 import { hydrate } from '@mcl/test-utils/ssr'
 import DropdownContainer from './DropdownContainer.vue'
@@ -38,8 +38,9 @@ describe('Dropdown (client)', () => {
     expect(r.container.textContent).toContain('MENU ITEMS')
     trigger.click()
     await nextTick()
-    await settle()
-    expect(r.container.textContent).not.toContain('MENU ITEMS')
+    await vi.waitFor(() =>
+      expect(r.container.textContent).not.toContain('MENU ITEMS'),
+    )
     r.unmount()
   })
 
@@ -51,9 +52,10 @@ describe('Dropdown (client)', () => {
     expect(r.container.textContent).toContain('MENU ITEMS')
     document.body.click()
     await nextTick()
-    await settle()
     expect(events).toHaveLength(1)
-    expect(r.container.textContent).not.toContain('MENU ITEMS')
+    await vi.waitFor(() =>
+      expect(r.container.textContent).not.toContain('MENU ITEMS'),
+    )
     r.unmount()
   })
 })
@@ -131,9 +133,10 @@ describe('Dropdown toggler wiring and focus return (#128)', () => {
     const item = await open(r.container)
     const e = escape(item)
     await nextTick()
-    await settle()
     expect(e.defaultPrevented).toBe(true)
-    expect(r.container.textContent).not.toContain('ITEM')
+    await vi.waitFor(() =>
+      expect(r.container.textContent).not.toContain('ITEM'),
+    )
     expect(document.activeElement?.id).toBe('trigger')
     r.unmount()
   })
@@ -150,8 +153,9 @@ describe('Dropdown toggler wiring and focus return (#128)', () => {
     const item = await open(r.container)
     item.click()
     await nextTick()
-    await settle()
-    expect(r.container.textContent).not.toContain('ITEM')
+    await vi.waitFor(() =>
+      expect(r.container.textContent).not.toContain('ITEM'),
+    )
     expect(document.activeElement?.id).toBe('trigger')
     r.unmount()
   })
@@ -163,8 +167,9 @@ describe('Dropdown toggler wiring and focus return (#128)', () => {
     outside.focus()
     outside.click()
     await nextTick()
-    await settle()
-    expect(r.container.textContent).not.toContain('ITEM')
+    await vi.waitFor(() =>
+      expect(r.container.textContent).not.toContain('ITEM'),
+    )
     expect(document.activeElement).toBe(outside)
     r.unmount()
   })

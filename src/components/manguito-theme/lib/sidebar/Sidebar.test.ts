@@ -54,8 +54,9 @@ describe('Sidebar (client)', () => {
     await settle()
     expect(document.querySelector('[role="dialog"]')).not.toBeNull()
     sidebar.value!.close()
-    await settle()
-    expect(document.querySelector('[role="dialog"]')).toBeNull()
+    await vi.waitFor(() =>
+      expect(document.querySelector('[role="dialog"]')).toBeNull(),
+    )
     r.unmount()
   })
 
@@ -307,8 +308,9 @@ describe('Sidebar Escape order (#128)', () => {
     await nextTick()
     document.querySelector<HTMLElement>('#dd-item')!.focus()
     escape(document.activeElement!)
-    await settle()
-    expect(document.querySelector('#dd-item')).toBeNull()
+    await vi.waitFor(() =>
+      expect(document.querySelector('#dd-item')).toBeNull(),
+    )
     expect(document.activeElement?.id).toBe('dd-trigger')
     expect(w.emitted('close')).toBeUndefined()
     escape(document.activeElement!)

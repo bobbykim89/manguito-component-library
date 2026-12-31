@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { h, nextTick, ref } from 'vue'
 import { hydrate, renderOnServer } from '@mcl/test-utils/ssr'
 import AccordionGroup from './AccordionGroup.vue'
@@ -83,9 +83,8 @@ describe('Collapse (client)', () => {
     expect(display('a')).not.toBe('none')
     b.value!.open()
     await nextTick()
-    await settle()
     expect(display('b')).not.toBe('none')
-    expect(display('a')).toBe('none')
+    await vi.waitFor(() => expect(display('a')).toBe('none'))
     r.unmount()
   })
 
