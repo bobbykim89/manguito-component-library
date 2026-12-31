@@ -43,6 +43,28 @@ describe('Tabs (server)', () => {
     expect(html).toContain(`aria-labelledby="${id}"`)
   })
 
+  it('tabs given their panel id have aria-controls in server html (#146)', async () => {
+    const { html } = await renderOnServer(() =>
+      h(TabContainer, null, {
+        'tab-button': ({
+          tabAttrs,
+        }: {
+          tabAttrs: (n: number, panelId?: string) => Record<string, unknown>
+        }) => [0, 1].map((i) => h('button', tabAttrs(i, `t${i}`), `tab ${i}`)),
+        'tab-content': () =>
+          [0, 1].map((i) =>
+            h(TabContent, { tabNumber: i, id: `t${i}` }, () => `P${i}`),
+          ),
+      }),
+    )
+    const tabs = html.match(/<button[^>]*role="tab"[^>]*>/g) ?? []
+    expect(tabs).toHaveLength(2)
+    tabs.forEach((tag, i) => {
+      expect(tag).toContain(`aria-controls="t${i}"`)
+      expect(html).toMatch(new RegExp(`<div[^>]*\\sid="t${i}"`))
+    })
+  })
+
   it('active tab content is in server html and not clamped', async () => {
     const { html } = await renderOnServer(render)
     expect(html).toContain('A')

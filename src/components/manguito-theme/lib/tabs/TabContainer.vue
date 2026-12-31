@@ -20,8 +20,12 @@ defineSlots<{
   'tab-button'(props: {
     update: (num: number) => void
     activeTab: number
-    /** Bind on each tab: `v-bind="tabAttrs(i)"` (#128). */
-    tabAttrs: (index: number) => TabAttrs
+    /**
+     * Bind on each tab: `v-bind="tabAttrs(i, panelId)"` (#128). `panelId` is the
+     * `id` of the tab's `TabContent`; pass it so `aria-controls` is in the
+     * server HTML too (#146).
+     */
+    tabAttrs: (index: number, panelId?: string) => TabAttrs
   }): any
   'tab-content': any
 }>()
@@ -71,6 +75,8 @@ const focusTab = (index: number): void => {
 }
 
 const onTabKeydown = (index: number, e: KeyboardEvent): void => {
+  // Browser and OS shortcuts, e.g. Alt+ArrowLeft goes back (#146).
+  if (e.altKey || e.ctrlKey || e.metaKey) return
   const count = panels.size
   if (count === 0) return
   let target: number
@@ -94,14 +100,17 @@ const onTabKeydown = (index: number, e: KeyboardEvent): void => {
   focusTab(target)
 }
 
-const tabAttrs = (index: number): TabAttrs => {
+// The tabs render before any panel registers, so without `panelId` the server
+// HTML has no `aria-controls`. `panelId` also wins afterwards: a panel registers
+// its id once, so the registered one is stale if the id changes (#146).
+const tabAttrs = (index: number, panelId?: string): TabAttrs => {
   boundTabs.add(index)
   const selected = activeTabIdx.value === index
   return {
     id: tabId(index),
     role: 'tab',
     'aria-selected': selected,
-    'aria-controls': panels.get(index)?.id,
+    'aria-controls': panelId ?? panels.get(index)?.id,
     tabindex: selected ? 0 : -1,
     onClick: () => updateActiveTab(index),
     onKeydown: (e: KeyboardEvent) => onTabKeydown(index, e),
